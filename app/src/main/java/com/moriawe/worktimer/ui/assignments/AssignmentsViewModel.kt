@@ -23,12 +23,10 @@ data class AssignmentsUiState(
     val active: List<Assignment> = emptyList(),
     val archived: List<Assignment> = emptyList(),
     val showArchived: Boolean = false,
-    /** Non-null while the add/rename dialog is open. */
     val nameDialog: NameDialogState? = null,
 )
 
 data class NameDialogState(
-    /** null = adding a new assignment. */
     val editingId: Long?,
     val text: String,
     val error: NameError? = null,
@@ -36,7 +34,6 @@ data class NameDialogState(
 
 enum class NameError { Blank, TooLong, Duplicate, DuplicateArchived }
 
-/** One-off messages shown in a snackbar. */
 sealed interface AssignmentsMessage {
     data class Archived(val id: Long, val name: String) : AssignmentsMessage
     data object CannotArchiveRunning : AssignmentsMessage
@@ -46,8 +43,6 @@ sealed interface AssignmentsMessage {
 class AssignmentsViewModel @Inject constructor(
     private val manager: AssignmentManager,
 ) : ViewModel() {
-
-    /** UI-only state; the lists come straight from the database. */
     private val local = MutableStateFlow(AssignmentsUiState())
 
     val state: StateFlow<AssignmentsUiState> =

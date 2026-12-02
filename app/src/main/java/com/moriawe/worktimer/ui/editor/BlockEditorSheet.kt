@@ -49,7 +49,6 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-/** Shows the add/edit sheet whenever [viewModel] has an open editor. */
 @Composable
 fun BlockEditorSheet(viewModel: BlockEditorViewModel) {
     val editor by viewModel.editor.collectAsStateWithLifecycle()
@@ -92,7 +91,6 @@ private fun BlockEditorContent(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        // Open fully: the Save button must be visible without dragging.
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
@@ -115,7 +113,7 @@ private fun BlockEditorContent(
             Field(stringResource(R.string.date)) {
                 OutlinedButton(
                     onClick = { picker = OpenPicker.Date },
-                    enabled = !state.isRunning, // the running block is always today
+                    enabled = !state.isRunning,
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(state.date.format(DATE_FORMAT)) }
             }
@@ -202,7 +200,6 @@ private fun Field(label: String, modifier: Modifier = Modifier, content: @Compos
 private fun AssignmentSelector(selectedId: Long?, assignments: List<Assignment>, onSelect: (Long) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val selected = assignments.find { it.id == selectedId }
-    // Active assignments, plus the selected one even if it's archived (editing an old block).
     val options = assignments.filter { !it.isArchived || it.id == selectedId }
 
     Box {
@@ -215,7 +212,6 @@ private fun AssignmentSelector(selectedId: Long?, assignments: List<Assignment>,
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (options.isEmpty()) {
-                // An empty menu looks like a broken button; say why instead.
                 DropdownMenuItem(text = { Text(stringResource(R.string.no_assignments)) }, onClick = {}, enabled = false)
             }
             options.forEach { assignment ->
@@ -234,7 +230,6 @@ private fun AssignmentSelector(selectedId: Long?, assignments: List<Assignment>,
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateDialog(initial: LocalDate, latest: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
-    // DatePicker works in UTC-midnight milliseconds.
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initial.toUtcMillis(),
         selectableDates = object : SelectableDates {
@@ -255,7 +250,6 @@ private fun DateDialog(initial: LocalDate, latest: LocalDate, onPick: (LocalDate
     }
 }
 
-/** Typed time entry (HH and MM fields): compact, quick, and readable at large font sizes. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimeDialog(title: String, initial: LocalTime, onPick: (LocalTime) -> Unit, onDismiss: () -> Unit) {

@@ -32,13 +32,11 @@ class ReportViewModel @Inject constructor(
     assignments: AssignmentRepository,
     private val clock: Clock,
 ) : ViewModel() {
-
     private fun today(): LocalDate = LocalDate.now(clock)
 
     private val period = MutableStateFlow<ReportPeriod>(ReportPeriod.weekOf(today()))
     private val expanded = MutableStateFlow<LocalDate?>(null)
 
-    /** Once a minute is enough here: totals are shown in hours and minutes. */
     private val now = flow {
         while (true) {
             emit(LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS))
@@ -54,14 +52,12 @@ class ReportViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReportUiState())
 
     init {
-        // A timer forgotten overnight should show up here as a flagged day, even if Today wasn't opened first.
         viewModelScope.launch { tracker.autoStopIfPastMidnight() }
     }
 
     fun showWeeks() = switchMode { ReportPeriod.weekOf(it) }
     fun showMonths() = switchMode { ReportPeriod.monthOf(it) }
 
-    /** Keep looking at the same stretch of time when switching: today if it's in view, else the period's first day. */
     private fun switchMode(make: (LocalDate) -> ReportPeriod) {
         val current = period.value
         val today = today()

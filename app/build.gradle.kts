@@ -1,5 +1,4 @@
 plugins {
-    // AGP 9 has Kotlin built in, so no separate kotlin-android plugin.
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
@@ -40,7 +39,6 @@ android {
 }
 
 room {
-    // Exported schemas let us write real migrations later instead of wiping data.
     schemaDirectory("$projectDir/schemas")
 }
 

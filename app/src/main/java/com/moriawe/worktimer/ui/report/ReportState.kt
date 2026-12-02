@@ -15,14 +15,10 @@ data class ReportUiState(
     val isLoading: Boolean = true,
     val period: ReportPeriod = ReportPeriod.weekOf(LocalDate.MIN.plusDays(7)),
     val total: Duration = Duration.ZERO,
-    /** Period total per assignment, largest first. This is what goes into the time report. */
     val totals: List<AssignmentTime> = emptyList(),
     val days: List<DayRow> = emptyList(),
-    /** The day whose blocks are shown, if any. */
     val expanded: LocalDate? = null,
-    /** False when the next period starts after today; there is nothing to report there yet. */
     val canGoNext: Boolean = false,
-    /** Number of days with an auto-stopped block to check. */
     val daysNeedingReview: Int = 0,
 ) {
     val isWeek: Boolean get() = period is ReportPeriod.Week

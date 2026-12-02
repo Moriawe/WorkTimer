@@ -40,7 +40,6 @@ class BlockEditorStateTest {
 
     @Test
     fun `last block ending after now falls back to the hour before now`() {
-        // Early morning: 08:00 default start is still in the future.
         val s = newBlockDefaults(today, emptyList(), dt("2026-12-02 06:30"), null)
         assertEquals(dt("2026-12-02 05:30"), s.start)
         assertEquals(dt("2026-12-02 06:30"), s.stop)

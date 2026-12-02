@@ -23,7 +23,6 @@ data class AssignmentEntity(
             entity = AssignmentEntity::class,
             parentColumns = ["id"],
             childColumns = ["assignment_id"],
-            // Assignments are archived, never deleted, so a delete here would be a bug.
             onDelete = ForeignKey.RESTRICT,
         ),
     ],

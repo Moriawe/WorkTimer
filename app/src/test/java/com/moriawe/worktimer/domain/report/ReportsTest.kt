@@ -21,10 +21,9 @@ class ReportsTest {
     @Test
     fun `day total adds up assignments and skips the lunch gap`() {
         val blocks = listOf(
-            block(1, "2026-12-02 08:00", "2026-12-02 10:30"), // A 2:30
-            block(2, "2026-12-02 10:30", "2026-12-02 12:00"), // B 1:30
-            // lunch 12:00-12:45, not logged
-            block(1, "2026-12-02 12:45", "2026-12-02 16:00"), // A 3:15
+            block(1, "2026-12-02 08:00", "2026-12-02 10:30"),
+            block(2, "2026-12-02 10:30", "2026-12-02 12:00"),
+            block(1, "2026-12-02 12:45", "2026-12-02 16:00"),
         )
         val day = summarizeDay(LocalDate.of(2026, 12, 2), blocks, now)
 
@@ -59,10 +58,9 @@ class ReportsTest {
 
     @Test
     fun `week spanning two months shows the full week, month shows only its own days`() {
-        // Week Mon 28 Dec 2026 - Sun 3 Jan 2027
         val blocks = listOf(
-            block(1, "2026-12-30 08:00", "2026-12-30 16:00"), // 8:00 in December
-            block(1, "2027-01-02 08:00", "2027-01-02 12:00"), // 4:00 in January
+            block(1, "2026-12-30 08:00", "2026-12-30 16:00"),
+            block(1, "2027-01-02 08:00", "2027-01-02 12:00"),
         )
         val farFuture = dt("2027-02-01 00:00")
 
@@ -94,7 +92,6 @@ class ReportsTest {
 
     @Test
     fun `sums use exact seconds before formatting`() {
-        // Three blocks of 20m40s = 62 minutes. Rounding each block down first would give 60.
         val blocks = listOf(
             block(1, "2026-12-02 08:00:00", "2026-12-02 08:20:40"),
             block(1, "2026-12-02 09:00:00", "2026-12-02 09:20:40"),
@@ -122,13 +119,11 @@ class ReportsTest {
         assertEquals(YearMonth.of(2027, 1), month.next().yearMonth)
     }
 
-    // Regression: the old app grouped by "December" / "02 Dec" without the year,
-    // so the same date a year apart was merged into one.
     @Test
     fun `same date a year apart stays separate`() {
         val blocks = listOf(
-            block(1, "2025-12-02 08:00", "2025-12-02 16:00"), // 8:00 last year
-            block(1, "2026-12-02 08:00", "2026-12-02 10:00"), // 2:00 this year
+            block(1, "2025-12-02 08:00", "2025-12-02 16:00"),
+            block(1, "2026-12-02 08:00", "2026-12-02 10:00"),
         )
         val farFuture = dt("2027-06-01 00:00")
         assertEquals(minutes(120), buildReport(ReportPeriod.Month(YearMonth.of(2026, 12)), blocks, farFuture).total)

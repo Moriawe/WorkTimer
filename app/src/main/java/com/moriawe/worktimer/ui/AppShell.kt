@@ -31,23 +31,17 @@ enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Assignments(R.string.tab_assignments, R.drawable.work),
 }
 
-/**
- * Three top-level screens behind a bottom bar. There is no deeper navigation (editors are
- * dialogs), so a saved tab enum is all the "navigation" the app needs.
- */
 @Composable
 fun AppShell(
     pickAndStart: Boolean = false,
     onPickAndStartHandled: () -> Unit = {},
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
-    // The widget asked to pick an assignment: that happens on Today.
     LaunchedEffect(pickAndStart) {
         if (pickAndStart) tab = Tab.Today
     }
 
     Scaffold(
-        // Each screen draws its own top bar, so only the bottom bar's space is reserved here.
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar {
@@ -56,7 +50,6 @@ fun AppShell(
                         selected = tab == item,
                         onClick = { tab = item },
                         icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                        // One line even at large font sizes; a wrapped label looks broken.
                         label = { Text(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }

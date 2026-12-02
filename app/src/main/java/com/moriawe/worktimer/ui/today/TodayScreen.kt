@@ -164,7 +164,6 @@ private fun TodayContent(
     ) { padding ->
         if (state.isLoading) return@Scaffold
 
-        // One scrolling list for everything, so it still works with very large fonts.
         LazyColumn(
             contentPadding = PaddingValues(top = padding.calculateTopPadding(), bottom = 24.dp),
             modifier = Modifier.fillMaxSize(),
@@ -368,7 +367,6 @@ private fun AssignmentPicker(
                     } else {
                         null
                     },
-                    // Transparent so rows match the sheet instead of drawing a darker band.
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { onPick(assignment.id) },
                 )
@@ -380,7 +378,6 @@ private fun AssignmentPicker(
     }
 }
 
-/** Digits of equal width, so a ticking counter doesn't jiggle. */
 private fun TextStyle.tabular() = copy(fontFeatureSettings = "tnum")
 
 @Preview(showBackground = true, heightDp = 900)

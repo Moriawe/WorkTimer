@@ -10,11 +10,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-/** Keeps the chosen assignment in a small preferences file, so it survives restarts and the widget can read it. */
 class SelectedAssignmentPrefs @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) : SelectedAssignmentStore {
-
     override fun observe(): Flow<Long?> = dataStore.data.map { it[KEY] }
 
     override suspend fun get(): Long? = observe().first()

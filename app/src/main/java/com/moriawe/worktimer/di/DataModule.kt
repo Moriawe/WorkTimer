@@ -53,7 +53,6 @@ object DataModule {
     @Provides
     fun provideWorkManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
 
-    /** Injected so tests can control "now". */
     @Provides
     fun provideClock(): Clock = Clock.systemDefaultZone()
 }
@@ -73,7 +72,6 @@ abstract class RepositoryModule {
     @Binds
     abstract fun bindTransactionRunner(impl: RoomTransactionRunner): TransactionRunner
 
-    /** Everything that must follow the timer outside the database. */
     @Binds
     @IntoSet
     abstract fun bindMidnightScheduler(impl: MidnightAutoStopScheduler): TimerObserver

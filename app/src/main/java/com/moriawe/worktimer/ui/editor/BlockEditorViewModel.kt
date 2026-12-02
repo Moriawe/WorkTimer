@@ -22,10 +22,6 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import javax.inject.Inject
 
-/**
- * Drives the add/edit block sheet. Each screen that can edit blocks (Today, Report)
- * gets its own instance and shows [BlockEditorSheet] while [editor] is non-null.
- */
 @HiltViewModel
 class BlockEditorViewModel @Inject constructor(
     private val tracker: TimeTracker,
@@ -33,7 +29,6 @@ class BlockEditorViewModel @Inject constructor(
     assignments: AssignmentRepository,
     private val clock: Clock,
 ) : ViewModel() {
-
     private val _editor = MutableStateFlow<BlockEditorState?>(null)
     val editor: StateFlow<BlockEditorState?> = _editor.asStateFlow()
 

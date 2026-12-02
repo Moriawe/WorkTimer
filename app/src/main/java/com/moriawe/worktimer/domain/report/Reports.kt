@@ -9,7 +9,6 @@ import java.time.YearMonth
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
-/** A report period. Weeks start on Monday; a month contains only its own days. */
 sealed interface ReportPeriod {
     val first: LocalDate
     val last: LocalDate
@@ -44,15 +43,12 @@ data class DaySummary(
     val date: LocalDate,
     val blocks: List<WorkBlock>,
     val total: Duration,
-    /** Time per assignment id. Only assignments with time that day are present. */
     val byAssignment: Map<Long, Duration>,
-    /** Some block was auto-stopped at midnight and should be checked. */
     val needsReview: Boolean,
 )
 
 data class PeriodReport(
     val period: ReportPeriod,
-    /** Every day in the period, empty days included, in date order. */
     val days: List<DaySummary>,
     val total: Duration,
     val byAssignment: Map<Long, Duration>,
@@ -86,12 +82,10 @@ fun buildReport(period: ReportPeriod, blocks: List<WorkBlock>, now: LocalDateTim
     )
 }
 
-/** Sums exact durations; nothing is rounded until it is formatted. */
 private fun sumByAssignment(blocks: List<WorkBlock>, now: LocalDateTime): Map<Long, Duration> =
     blocks.groupBy { it.assignmentId }
         .mapValues { (_, list) -> list.fold(Duration.ZERO) { acc, b -> acc + b.duration(now) } }
 
-/** Formats as hours:minutes, e.g. "7:05" or "38:15". Seconds are dropped, never rounded up. */
 fun Duration.toHoursMinutes(): String {
     val minutes = toMinutes()
     return String.format(Locale.ROOT, "%d:%02d", minutes / 60, minutes % 60)

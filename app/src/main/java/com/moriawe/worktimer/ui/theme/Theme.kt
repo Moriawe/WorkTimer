@@ -7,9 +7,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-/**
- * minSdk is 34, so dynamic (wallpaper-based) colours are always available.
- */
 @Composable
 fun WorkTimerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

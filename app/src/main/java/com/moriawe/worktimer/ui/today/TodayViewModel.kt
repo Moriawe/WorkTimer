@@ -34,7 +34,6 @@ import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 sealed interface TodayMessage {
-    /** The timer had been left running and was cut at 23:59 on that day. */
     data class AutoStopped(val block: WorkBlock) : TodayMessage
     data class Deleted(val block: WorkBlock) : TodayMessage
 }
@@ -48,11 +47,9 @@ class TodayViewModel @Inject constructor(
     selected: SelectedAssignmentStore,
     private val clock: Clock,
 ) : ViewModel() {
-
     private val _messages = Channel<TodayMessage>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()
 
-    /** "Now", once per second, aligned to the start of each second. Only runs while the screen is visible. */
     private val now: Flow<LocalDateTime> = flow {
         while (true) {
             emit(LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS))
@@ -60,7 +57,6 @@ class TodayViewModel @Inject constructor(
         }
     }.shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
-    /** Today's date. Each time it changes (screen opened, or midnight passed) apply the auto-stop. */
     private val today = now.map { it.toLocalDate() }
         .distinctUntilChanged()
         .onEach { tracker.autoStopIfPastMidnight()?.let { _messages.send(TodayMessage.AutoStopped(it)) } }
@@ -69,7 +65,6 @@ class TodayViewModel @Inject constructor(
 
     private val showPicker = MutableStateFlow(false)
 
-    /** Set when Start opened the picker: picking then also starts. Opening from the chip only chooses. */
     private val startAfterPick = MutableStateFlow(false)
 
     val state: StateFlow<TodayUiState> =
@@ -116,7 +111,6 @@ class TodayViewModel @Inject constructor(
         showPicker.value = true
     }
 
-    /** From the widget: Start had nothing to start on, so pick one and start. */
     fun onPickAndStartRequested() {
         startAfterPick.value = true
         showPicker.value = true
@@ -126,10 +120,6 @@ class TodayViewModel @Inject constructor(
         showPicker.value = false
     }
 
-    /**
-     * Running: switch to the picked assignment at once.
-     * Stopped: only choose it for the next Start, unless Start is what opened the picker.
-     */
     fun onPick(assignmentId: Long) {
         val start = startAfterPick.value
         showPicker.value = false

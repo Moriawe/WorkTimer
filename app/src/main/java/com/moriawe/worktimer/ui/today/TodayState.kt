@@ -14,31 +14,18 @@ data class TodayUiState(
     val isLoading: Boolean = true,
     val date: LocalDate = LocalDate.MIN,
     val running: WorkBlock? = null,
-    /** How long the running block has been going; zero when stopped. */
     val elapsed: Duration = Duration.ZERO,
-    /**
-     * The running assignment, or else the one Start will use: the chosen one, or the last one used.
-     * null when there is none (first use, or it was archived).
-     */
     val current: Assignment? = null,
     val total: Duration = Duration.ZERO,
-    /** Time per assignment today, largest first. */
     val split: List<AssignmentTime> = emptyList(),
-    /** Today's blocks in time order. */
     val blocks: List<BlockRow> = emptyList(),
-    /** Assignments the picker offers (not archived). */
     val pickable: List<Assignment> = emptyList(),
     val showPicker: Boolean = false,
-    /** The picker was opened by pressing Start, so picking should also start the timer. */
     val startAfterPick: Boolean = false,
 ) {
     val isRunning: Boolean get() = running != null
 }
 
-/**
- * Pure function from data to screen state, so the screen logic is testable
- * without a ViewModel, coroutines or a database.
- */
 fun buildTodayState(
     now: LocalDateTime,
     todayBlocks: List<WorkBlock>,

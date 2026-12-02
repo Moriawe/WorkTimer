@@ -16,7 +16,7 @@ class ReportStateTest {
     private val acme = Assignment(1, "Acme AB")
     private val initech = Assignment(2, "Initech", isArchived = true)
     private val all = listOf(acme, initech)
-    private val now = dt("2026-12-02 17:00") // a Wednesday
+    private val now = dt("2026-12-02 17:00")
 
     private fun block(a: Assignment, start: String, stop: String, auto: Boolean = false) =
         WorkBlock(assignmentId = a.id, start = dt(start), stop = dt(stop), autoStopped = auto)
@@ -76,11 +76,11 @@ class ReportStateTest {
         val globex = Assignment(3, "Globex")
         val blocks = listOf(
             block(acme, "2026-12-01 08:00", "2026-12-01 16:00"),
-            block(globex, "2026-12-01 16:00", "2026-12-01 16:00:40"), // 40 seconds
+            block(globex, "2026-12-01 16:00", "2026-12-01 16:00:40"),
         )
         val s = buildReportState(week, blocks, all + globex, now, null)
         assertEquals(listOf("Acme AB"), s.totals.map { it.name })
         assertEquals(listOf("Acme AB"), s.days[1].split.map { it.name })
-        assertTrue(s.days[0].split.isEmpty()) // Monday: nothing logged, nothing listed
+        assertTrue(s.days[0].split.isEmpty())
     }
 }

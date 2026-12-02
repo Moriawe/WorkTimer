@@ -38,7 +38,6 @@ class TodayStateTest {
         assertEquals(globex, state.current)
         assertEquals(Duration.ofSeconds(30 * 60 + 15), state.elapsed)
         assertEquals(Duration.ofSeconds(3 * 3600 + 15), state.total)
-        // Largest first
         assertEquals(listOf("Acme AB", "Globex"), state.split.map { it.name })
         assertEquals(listOf("Acme AB", "Globex"), state.blocks.map { it.assignmentName })
     }

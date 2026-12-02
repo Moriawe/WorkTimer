@@ -11,20 +11,15 @@ sealed interface NameResult {
     data class Ok(val id: Long) : NameResult
     data object Blank : NameResult
     data object TooLong : NameResult
-
-    /** Another assignment already has this name (ignoring case). It may be archived. */
     data class Duplicate(val existing: Assignment) : NameResult
 }
 
 sealed interface ArchiveResult {
     data object Ok : ArchiveResult
-
-    /** The timer is running on this assignment; stop or switch first. */
     data object IsRunning : ArchiveResult
     data object NotFound : ArchiveResult
 }
 
-/** Adding, renaming and archiving assignments, with the naming rules in one place. */
 class AssignmentManager @Inject constructor(
     private val assignments: AssignmentRepository,
     private val blocks: WorkBlockRepository,
@@ -63,7 +58,6 @@ class AssignmentManager @Inject constructor(
     }
 
     private suspend fun checkName(rawName: String, excludeId: Long?): NameCheck {
-        // Trim and collapse inner whitespace so "Acme  AB " and "Acme AB" count as the same.
         val name = rawName.trim().replace(Regex("\\s+"), " ")
         if (name.isEmpty()) return NameCheck.Invalid(NameResult.Blank)
         if (name.length > MAX_NAME_LENGTH) return NameCheck.Invalid(NameResult.TooLong)

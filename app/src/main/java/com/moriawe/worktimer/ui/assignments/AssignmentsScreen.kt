@@ -133,7 +133,7 @@ private fun AssignmentsContent(
         LazyColumn(
             contentPadding = PaddingValues(
                 top = padding.calculateTopPadding(),
-                bottom = padding.calculateBottomPadding() + 88.dp, // keep the last row clear of the FAB
+                bottom = padding.calculateBottomPadding() + 88.dp,
             ),
         ) {
             items(state.active, key = { it.id }) { assignment ->

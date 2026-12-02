@@ -14,14 +14,11 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    /** Set when the widget's Start had nothing to start on: show the picker, and start on pick. */
     private var pickAndStart by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Only on a fresh launch; after rotation the request was already handled.
         if (savedInstanceState == null) pickAndStart = intent.wantsPickAndStart()
         setContent {
             WorkTimerTheme {

@@ -42,7 +42,6 @@ interface WorkBlockDao {
     @Query("SELECT * FROM work_block WHERE id = :id")
     suspend fun getById(id: Long): WorkBlockEntity?
 
-    /** [from] inclusive, [until] exclusive. */
     @Query("SELECT * FROM work_block WHERE start_time >= :from AND start_time < :until ORDER BY start_time")
     fun observeStartingBetween(from: LocalDateTime, until: LocalDateTime): Flow<List<WorkBlockEntity>>
 

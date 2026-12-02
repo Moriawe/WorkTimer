@@ -16,7 +16,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
-/** A clock the test moves by hand. */
 class TestClock(start: LocalDateTime) : Clock() {
     private val zone = ZoneOffset.UTC
     var now: LocalDateTime = start
@@ -88,5 +87,4 @@ object DirectTransactionRunner : TransactionRunner {
     override suspend fun <T> run(block: suspend () -> T): T = block()
 }
 
-/** Shorthand: dt("2026-12-02 08:15") */
 fun dt(text: String): LocalDateTime = LocalDateTime.parse(text.replace(' ', 'T'))

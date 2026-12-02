@@ -21,7 +21,6 @@ class TimeTrackerTest {
     private val clock = TestClock(dt("2026-12-02 08:00"))
     private val assignments = FakeAssignmentRepository()
     private val blocks = FakeWorkBlockRepository()
-    /** Every "running" value observers were told about, in order. */
     private val notified = mutableListOf<WorkBlock?>()
     private val selected = FakeSelectedAssignmentStore()
     private val tracker = TimeTracker(blocks, assignments, DirectTransactionRunner, clock, selected, setOf(TimerObserver { notified += it }))
@@ -36,8 +35,6 @@ class TimeTrackerTest {
     }
 
     private val all get() = blocks.items.value.sortedBy { it.start }
-
-    // --- start ---
 
     @Test
     fun `first start ever needs an assignment`() = runTest {
@@ -79,8 +76,6 @@ class TimeTrackerTest {
         assertEquals(StartResult.NeedsAssignment, tracker.start())
     }
 
-    // --- switch ---
-
     @Test
     fun `switch closes the current block and opens the next at the same instant`() = runTest {
         tracker.switchTo(customerA)
@@ -113,8 +108,6 @@ class TimeTrackerTest {
         assertTrue(all.single().isRunning)
     }
 
-    // --- stop ---
-
     @Test
     fun `stop closes the running block at now`() = runTest {
         tracker.switchTo(customerA)
@@ -136,8 +129,6 @@ class TimeTrackerTest {
         assertEquals(StopResult.NotRunning, tracker.stop())
         assertTrue(all.isEmpty())
     }
-
-    // --- midnight ---
 
     @Test
     fun `forgotten timer is cut at 2359 and flagged`() = runTest {
@@ -172,8 +163,6 @@ class TimeTrackerTest {
         assertNull(tracker.autoStopIfPastMidnight())
         assertTrue(all.single().isRunning)
     }
-
-    // --- save / edit ---
 
     @Test
     fun `add a block on a past day`() = runTest {
@@ -222,7 +211,6 @@ class TimeTrackerTest {
 
     @Test
     fun `fixing a forgotten switch by editing the times`() = runTest {
-        // Forgot to switch to B at 10:30; noticed at 14:00.
         tracker.switchTo(customerA)
         clock.now = dt("2026-12-02 14:00")
         tracker.switchTo(customerB)
@@ -258,8 +246,6 @@ class TimeTrackerTest {
         assertTrue(all.isEmpty())
     }
 
-    // --- observers ---
-
     @Test
     fun `observers hear about start, switch and stop`() = runTest {
         tracker.switchTo(customerA)
@@ -291,7 +277,6 @@ class TimeTrackerTest {
         assertEquals(2, notified.size)
     }
 
-    // Regression: registering time on the same date a year later must not replace the old one.
     @Test
     fun `same date a year apart are two separate blocks`() = runTest {
         clock.now = dt("2027-12-02 18:00")
@@ -300,8 +285,6 @@ class TimeTrackerTest {
 
         assertEquals(listOf(dt("2026-12-02 16:00"), dt("2027-12-02 12:00")), all.map { it.stop })
     }
-
-    // --- choosing without starting ---
 
     @Test
     fun `choosing an assignment while stopped does not start the timer`() = runTest {
@@ -315,7 +298,7 @@ class TimeTrackerTest {
         tracker.switchTo(customerA)
         clock.now = dt("2026-12-02 12:00")
         tracker.stop()
-        tracker.select(customerB) // decided at lunch: Globex after lunch
+        tracker.select(customerB)
 
         clock.now = dt("2026-12-02 13:00")
         val result = tracker.start() as StartResult.Started

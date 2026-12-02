@@ -17,15 +17,11 @@ import javax.inject.Singleton
 sealed interface StartResult {
     data class Started(val block: WorkBlock) : StartResult
     data class AlreadyRunning(val block: WorkBlock) : StartResult
-
-    /** No assignment to resume (none yet, or the last one is archived): open the picker. */
     data object NeedsAssignment : StartResult
 }
 
 sealed interface StopResult {
     data class Stopped(val block: WorkBlock) : StopResult
-
-    /** The block was running past midnight, so it was cut at 23:59 instead and flagged. */
     data class AutoStopped(val block: WorkBlock) : StopResult
     data object NotRunning : StopResult
 }
@@ -36,12 +32,6 @@ sealed interface SaveResult {
     data object UnknownAssignment : SaveResult
 }
 
-/**
- * The single place that changes work blocks. The app and the widget both go through it,
- * so the rules in SPEC.md §3–4 hold no matter where a tap comes from.
- *
- * Every public call first applies the midnight auto-stop, then does its work in one transaction.
- */
 @Singleton
 class TimeTracker @Inject constructor(
     private val blocks: WorkBlockRepository,
@@ -53,7 +43,6 @@ class TimeTracker @Inject constructor(
 ) {
     suspend fun isRunning(): Boolean = blocks.getRunning() != null
 
-    /** Start on the chosen assignment, or else the last one used. */
     suspend fun start(): StartResult = change {
         val now = now()
         autoStopLocked(now)
@@ -65,10 +54,6 @@ class TimeTracker @Inject constructor(
         startLocked(assignmentId, now)
     }
 
-    /**
-     * Choose the assignment the next Start will use. Does not start the timer.
-     * Returns false for an unknown or archived assignment.
-     */
     suspend fun select(assignmentId: Long): Boolean = change {
         val assignment = assignments.getById(assignmentId)
         if (assignment == null || assignment.isArchived) return@change false
@@ -76,7 +61,6 @@ class TimeTracker @Inject constructor(
         true
     }
 
-    /** Start on [assignmentId]; if another assignment is running, stop it at the same instant. */
     suspend fun switchTo(assignmentId: Long): StartResult = change {
         val now = now()
         autoStopLocked(now)
@@ -99,14 +83,9 @@ class TimeTracker @Inject constructor(
             ?: StopResult.NotRunning
     }
 
-    /** Applies the midnight cut if needed. Call when the app or widget reads the timer state. */
     suspend fun autoStopIfPastMidnight(): WorkBlock? =
         transaction.run { autoStopLocked(now()) }?.also { notifyObservers() }
 
-    /**
-     * Adds (id == 0) or edits a block. Editing clears the auto-stopped flag, since you have
-     * now looked at it. A running block (stop == null) can have its start edited.
-     */
     suspend fun saveBlock(block: WorkBlock): SaveResult = change {
         val now = now()
         autoStopLocked(now)
@@ -116,7 +95,6 @@ class TimeTracker @Inject constructor(
         val running = blocks.getRunning()
         val isTheRunningBlock = running != null && running.id == block.id
         if (block.stop == null && !isTheRunningBlock) {
-            // Only the block that is actually running may be open-ended.
             return@change SaveResult.Invalid(setOf(BlockError.StopNotAfterStart))
         }
 
@@ -136,7 +114,6 @@ class TimeTracker @Inject constructor(
 
     suspend fun deleteBlock(id: Long) = change { blocks.delete(id) }
 
-    /** Runs [block] as one transaction, then tells observers what is running now. */
     private suspend fun <T> change(block: suspend () -> T): T {
         val result = transaction.run(block)
         notifyObservers()
@@ -149,14 +126,11 @@ class TimeTracker @Inject constructor(
         observers.forEach { it.onTimerChanged(running) }
     }
 
-    // --- internals: only call inside transaction.run ---
-
     private suspend fun startLocked(assignmentId: Long, now: LocalDateTime): StartResult {
         val assignment = assignments.getById(assignmentId)
         if (assignment == null || assignment.isArchived) return StartResult.NeedsAssignment
         val block = WorkBlock(assignmentId = assignmentId, start = now, stop = null)
         val started = StartResult.Started(block.copy(id = blocks.insert(block)))
-        // What's running is what Start resumes after a stop.
         selected.set(assignmentId)
         return started
     }
@@ -167,7 +141,6 @@ class TimeTracker @Inject constructor(
         return closeLocked(running, cut, autoStopped = true)
     }
 
-    /** Closes [running] at [stop]. A zero-length block (stopped in the same second) is discarded. */
     private suspend fun closeLocked(running: WorkBlock, stop: LocalDateTime, autoStopped: Boolean): WorkBlock? {
         if (!stop.isAfter(running.start)) {
             blocks.delete(running.id)

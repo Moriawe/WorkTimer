@@ -173,7 +173,6 @@ private fun PeriodHeader(period: ReportPeriod, canGoNext: Boolean, onPrevious: (
     }
 }
 
-/** The numbers to copy into the time report: one line per assignment, plus the total. */
 @Composable
 private fun TotalsCard(total: Duration, totals: List<AssignmentTime>) {
     Card(
@@ -190,7 +189,6 @@ private fun TotalsCard(total: Duration, totals: List<AssignmentTime>) {
                     Text(item.duration.toHoursMinutes(), style = LocalTextStyle.current.merge(Tabular))
                 }
             }
-            // With one assignment its line already is the total.
             if (totals.size > 1) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.3f))
                 Row {
@@ -279,7 +277,6 @@ private fun BlockLine(row: BlockRow, onClick: () -> Unit) {
 
 private fun List<AssignmentTime>.splitText() = joinToString("  ·  ") { "${it.name} ${it.duration.toHoursMinutes()}" }
 
-/** Digits of equal width, so columns of times line up. */
 private val Tabular = TextStyle(fontFeatureSettings = "tnum")
 
 @Composable

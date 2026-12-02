@@ -19,7 +19,6 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-/** Checks the real SQL queries against an in-memory database. */
 @RunWith(AndroidJUnit4::class)
 class WorkBlockDaoTest {
     private lateinit var db: WorkTimerDatabase
@@ -55,11 +54,11 @@ class WorkBlockDaoTest {
     fun betweenIncludesBothEndDaysAndIsSorted() = runTest {
         val a = assignments.insert(Assignment(name = "A"))
         listOf(
-            "2026-11-29 23:59", // day before: out
+            "2026-11-29 23:59",
             "2026-12-01 13:00",
-            "2026-11-30 00:00", // first day, midnight: in
-            "2026-12-06 23:00", // last day: in
-            "2026-12-07 00:00", // day after: out
+            "2026-11-30 00:00",
+            "2026-12-06 23:00",
+            "2026-12-07 00:00",
         ).forEach { blocks.insert(WorkBlock(assignmentId = a, start = dt(it), stop = dt(it).plusMinutes(1))) }
 
         val week = blocks.getBetween(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 6))

@@ -34,7 +34,6 @@
                 android:resource="@xml/timer_widget_info" />
         </receiver>
 
-        <!-- WorkManager is started by WorkTimerApp (with Hilt), not automatically. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

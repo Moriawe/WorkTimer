@@ -63,7 +63,6 @@ import java.time.LocalDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Glance widgets aren't built by Hilt, so they fetch what they need through this. */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
@@ -76,13 +75,7 @@ interface WidgetEntryPoint {
 
 private fun Context.widgetDeps() = EntryPointAccessors.fromApplication(applicationContext, WidgetEntryPoint::class.java)
 
-/**
- * Small home-screen widget: the assignment, "Since 08:12" or today's total, and one Start/Stop button.
- * It doesn't tick every second; it redraws whenever the timer changes (see [WidgetUpdater]).
- */
 class TimerWidget : GlanceAppWidget() {
-
-    /** Lay out for the actual size: one row when short, stacked when there's room. */
     override val sizeMode = SizeMode.Responsive(
         setOf(DpSize(110.dp, 40.dp), DpSize(110.dp, STACKED_MIN_HEIGHT)),
     )
@@ -90,7 +83,6 @@ class TimerWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val deps = context.widgetDeps()
         val today = LocalDate.now(deps.clock())
-        // Live while the widget session is open; a fresh session reloads everything.
         val states = combine(
             deps.blocks().observeRunning(),
             deps.selected().observe(),
@@ -109,10 +101,6 @@ class TimerWidget : GlanceAppWidget() {
     }
 }
 
-/**
- * From this height there's room for the name on its own line above the status and button,
- * which a normal one-row (2x1) widget has on most launchers. Below it, everything shares one line.
- */
 private val STACKED_MIN_HEIGHT = 70.dp
 
 @Composable
@@ -128,11 +116,9 @@ private fun WidgetContent(state: WidgetState) {
         .background(GlanceTheme.colors.widgetBackground)
         .cornerRadius(16.dp)
         .padding(horizontal = 12.dp, vertical = 6.dp)
-    // Tapping the text opens the app (that's where you switch assignment).
     val openApp = actionStartActivity<MainActivity>()
 
     if (stacked) {
-        // Name gets the full width on top; status and button share the line below.
         Column(modifier = background, verticalAlignment = Alignment.CenterVertically) {
             NameText(state, GlanceModifier.fillMaxWidth().clickable(openApp))
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -141,7 +127,6 @@ private fun WidgetContent(state: WidgetState) {
             }
         }
     } else {
-        // Very short: everything on one line.
         Row(modifier = background, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = GlanceModifier.defaultWeight().clickable(openApp)) {
                 NameText(state, GlanceModifier)
@@ -179,7 +164,6 @@ private fun ToggleButton(state: WidgetState, modifier: GlanceModifier) {
     Button(
         text = context.getString(if (state.isRunning) R.string.stop else R.string.start),
         onClick = if (!state.isRunning && state.assignmentName == null) {
-            // Nothing to start on: open the app's picker directly (picking there starts the timer).
             actionStartActivityIntent(pickAndStartIntent(context))
         } else {
             actionRunCallback<ToggleTimerAction>()
@@ -196,18 +180,14 @@ private fun ToggleButton(state: WidgetState, modifier: GlanceModifier) {
     )
 }
 
-/** Start/Stop from the home screen, without opening the app. */
 class ToggleTimerAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val tracker = context.widgetDeps().tracker()
         if (tracker.isRunning()) {
             tracker.stop()
         } else if (tracker.start() == StartResult.NeedsAssignment) {
-            // Rare: the widget showed an assignment that was archived meanwhile. Open the picker.
-            // (The common case, nothing chosen at all, opens the app straight from the button.)
             context.startActivity(pickAndStartIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
-        // No explicit redraw needed: TimeTracker tells WidgetUpdater about the change.
     }
 }
 
@@ -220,7 +200,6 @@ class TimerWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = TimerWidget()
 }
 
-/** Redraws every placed widget whenever the timer changes, wherever the change came from. */
 @Singleton
 class WidgetUpdater @Inject constructor(
     @ApplicationContext private val context: Context,

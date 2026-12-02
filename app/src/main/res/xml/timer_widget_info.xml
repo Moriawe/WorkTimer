@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x1: name on top, status and Start/Stop below. Redrawn on every timer change; the hourly update only keeps
-     "Today 0:00" right after midnight when the timer isn't running. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
