@@ -3,6 +3,7 @@ package com.moriawe.worktimer.testing
 import com.moriawe.worktimer.domain.model.Assignment
 import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.repository.AssignmentRepository
+import com.moriawe.worktimer.domain.repository.SelectedAssignmentStore
 import com.moriawe.worktimer.domain.repository.TransactionRunner
 import com.moriawe.worktimer.domain.repository.WorkBlockRepository
 import kotlinx.coroutines.flow.Flow
@@ -71,6 +72,15 @@ class FakeWorkBlockRepository : WorkBlockRepository {
 
     override suspend fun delete(id: Long) {
         items.value = items.value.filterNot { it.id == id }
+    }
+}
+
+class FakeSelectedAssignmentStore : SelectedAssignmentStore {
+    val value = MutableStateFlow<Long?>(null)
+    override fun observe() = value
+    override suspend fun get() = value.value
+    override suspend fun set(id: Long) {
+        value.value = id
     }
 }
 

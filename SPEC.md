@@ -44,7 +44,7 @@ data class WorkBlock(
 ```
 
 - Times are stored as local wall-clock time (`LocalDateTime`). It's one user in one time zone; DST edge cases are accepted.
-- **Last used assignment** = the assignment of the most recent block (by `start`). No separate storage needed.
+- **Chosen assignment** = the one Start uses. Kept in a small preferences file (DataStore) so the widget can read it. Set by picking an assignment, and by starting or switching. If it is missing or archived, Start falls back to the assignment of the most recent block.
 - Assignments are never deleted, only archived, so old reports keep their names.
 
 ---
@@ -66,11 +66,11 @@ data class WorkBlock(
 
 | Action | Condition | Result |
 |---|---|---|
-| **Start** | nothing running, last assignment exists and isn't archived | New block for last assignment, start = now |
-| **Start** | no assignments yet, or last one archived | Opens the assignment picker |
+| **Start** | nothing running, a chosen (or last used) assignment exists and isn't archived | New block for it, start = now |
+| **Start** | no assignments yet, or the chosen/last one is archived | Opens the assignment picker; picking there starts the timer |
 | **Stop** | block running | Running block gets stop = now |
 | **Switch to X** (app only) | block running | Running block stops at `now`, new block for X starts at the same `now` |
-| **Switch to X** (app only) | nothing running | Same as Start, but for X |
+| **Pick X** (app only) | nothing running | Only chooses X for the next Start. **Does not start the timer.** |
 
 ---
 
@@ -78,8 +78,8 @@ data class WorkBlock(
 
 ### 5.1 Today (home)
 - Big **Start / Stop** button.
-- Current assignment chip; tap opens the picker to **switch**.
-- While running: "Running since 08:12", plus a live elapsed counter.
+- Assignment chip; tap opens the picker. Running: picking **switches**. Stopped: picking only **chooses** for the next Start.
+- While running: "Running since 08:12", plus a live elapsed counter. When stopped it just says "Stopped".
 - Today's total (hh:mm) and a **per-assignment split** for today.
 - List of today's blocks; tap to edit, swipe to delete, "+" to add one manually.
 

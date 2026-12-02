@@ -115,6 +115,7 @@ fun TodayScreen(
             assignments = state.pickable,
             currentId = state.current?.id,
             isRunning = state.isRunning,
+            startsTimer = state.startAfterPick,
             onPick = viewModel::onPick,
             onManage = {
                 viewModel.onDismissPicker()
@@ -239,13 +240,14 @@ private fun TimerSection(state: TodayUiState, onStartStop: () -> Unit, onOpenPic
             style = MaterialTheme.typography.displayMedium.tabular(),
             fontWeight = FontWeight.Light,
         )
-        Text(
-            state.running?.let { stringResource(R.string.running_since, it.start.toClockTime()) }
-                ?: stringResource(R.string.lunch_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        state.running?.let {
+            Text(
+                stringResource(R.string.running_since, it.start.toClockTime()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         Spacer(Modifier.height(24.dp))
         Button(
@@ -317,6 +319,7 @@ private fun AssignmentPicker(
     assignments: List<Assignment>,
     currentId: Long?,
     isRunning: Boolean,
+    startsTimer: Boolean,
     onPick: (Long) -> Unit,
     onManage: () -> Unit,
     onDismiss: () -> Unit,
@@ -324,7 +327,13 @@ private fun AssignmentPicker(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(
-                stringResource(if (isRunning) R.string.switch_to else R.string.start_on),
+                stringResource(
+                    when {
+                        isRunning -> R.string.switch_to
+                        startsTimer -> R.string.start_on
+                        else -> R.string.choose_assignment
+                    },
+                ),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
@@ -335,7 +344,7 @@ private fun AssignmentPicker(
                 )
             }
             assignments.forEach { assignment ->
-                val isCurrent = assignment.id == currentId && isRunning
+                val isCurrent = assignment.id == currentId
                 ListItem(
                     headlineContent = {
                         Text(
@@ -346,7 +355,7 @@ private fun AssignmentPicker(
                         )
                     },
                     supportingContent = if (isCurrent) {
-                        { Text(stringResource(R.string.running_now)) }
+                        { Text(stringResource(if (isRunning) R.string.running_now else R.string.chosen)) }
                     } else {
                         null
                     },
@@ -383,5 +392,5 @@ private fun previewState(): TodayUiState {
     val t = { text: String -> java.time.LocalDateTime.parse("2026-12-02T$text") }
     val done = WorkBlock(1, acme.id, t("08:00"), t("10:30"))
     val running = WorkBlock(2, globex.id, t("10:30"), null)
-    return buildTodayState(t("11:42:07"), listOf(done, running), running, running, listOf(acme, globex), false)
+    return buildTodayState(t("11:42:07"), listOf(done, running), running, running, null, listOf(acme, globex), false)
 }

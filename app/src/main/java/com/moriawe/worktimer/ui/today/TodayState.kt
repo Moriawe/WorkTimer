@@ -17,8 +17,8 @@ data class TodayUiState(
     /** How long the running block has been going; zero when stopped. */
     val elapsed: Duration = Duration.ZERO,
     /**
-     * The assignment Start will use: the running one, or the last one used.
-     * null when there is none to resume (first use, or the last one is archived).
+     * The running assignment, or else the one Start will use: the chosen one, or the last one used.
+     * null when there is none (first use, or it was archived).
      */
     val current: Assignment? = null,
     val total: Duration = Duration.ZERO,
@@ -29,6 +29,8 @@ data class TodayUiState(
     /** Assignments the picker offers (not archived). */
     val pickable: List<Assignment> = emptyList(),
     val showPicker: Boolean = false,
+    /** The picker was opened by pressing Start, so picking should also start the timer. */
+    val startAfterPick: Boolean = false,
 ) {
     val isRunning: Boolean get() = running != null
 }
@@ -42,15 +44,18 @@ fun buildTodayState(
     todayBlocks: List<WorkBlock>,
     running: WorkBlock?,
     latest: WorkBlock?,
+    selectedId: Long?,
     assignments: List<Assignment>,
     showPicker: Boolean,
+    startAfterPick: Boolean = false,
 ): TodayUiState {
     val byId = assignments.associateBy { it.id }
     fun nameOf(id: Long) = byId[id]?.name ?: "?"
 
     val current = when {
         running != null -> byId[running.assignmentId]
-        else -> latest?.assignmentId?.let(byId::get)?.takeUnless { it.isArchived }
+        else -> listOfNotNull(selectedId, latest?.assignmentId)
+            .firstNotNullOfOrNull { id -> byId[id]?.takeUnless { it.isArchived } }
     }
 
     val summary = summarizeDay(now.toLocalDate(), todayBlocks, now)
@@ -66,5 +71,6 @@ fun buildTodayState(
         blocks = summary.blocks.map { BlockRow(it, nameOf(it.assignmentId), it.duration(now)) },
         pickable = assignments.filterNot { it.isArchived },
         showPicker = showPicker,
+        startAfterPick = startAfterPick,
     )
 }

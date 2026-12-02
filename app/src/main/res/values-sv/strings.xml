@@ -36,7 +36,8 @@
     <string name="pick_assignment">Välj uppdrag</string>
     <string name="stopped">Stoppad</string>
     <string name="running_since">Igång sedan %1$s</string>
-    <string name="lunch_hint">Stoppa för lunch, starta igen efteråt</string>
+    <string name="choose_assignment">Välj uppdrag</string>
+    <string name="chosen">Vald</string>
     <string name="today_total">Idag</string>
     <string name="blocks">Pass</string>
     <string name="now">nu</string>

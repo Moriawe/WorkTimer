@@ -5,6 +5,7 @@ import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.rules.BlockError
 import com.moriawe.worktimer.testing.DirectTransactionRunner
 import com.moriawe.worktimer.testing.FakeAssignmentRepository
+import com.moriawe.worktimer.testing.FakeSelectedAssignmentStore
 import com.moriawe.worktimer.testing.FakeWorkBlockRepository
 import com.moriawe.worktimer.testing.TestClock
 import com.moriawe.worktimer.testing.dt
@@ -22,7 +23,8 @@ class TimeTrackerTest {
     private val blocks = FakeWorkBlockRepository()
     /** Every "running" value observers were told about, in order. */
     private val notified = mutableListOf<WorkBlock?>()
-    private val tracker = TimeTracker(blocks, assignments, DirectTransactionRunner, clock, setOf(TimerObserver { notified += it }))
+    private val selected = FakeSelectedAssignmentStore()
+    private val tracker = TimeTracker(blocks, assignments, DirectTransactionRunner, clock, selected, setOf(TimerObserver { notified += it }))
 
     private var customerA = 0L
     private var customerB = 0L
@@ -297,5 +299,52 @@ class TimeTrackerTest {
         tracker.saveBlock(WorkBlock(assignmentId = customerA, start = dt("2027-12-02 08:00"), stop = dt("2027-12-02 12:00")))
 
         assertEquals(listOf(dt("2026-12-02 16:00"), dt("2027-12-02 12:00")), all.map { it.stop })
+    }
+
+    // --- choosing without starting ---
+
+    @Test
+    fun `choosing an assignment while stopped does not start the timer`() = runTest {
+        assertTrue(tracker.select(customerB))
+        assertTrue(all.isEmpty())
+        assertEquals(customerB, selected.value.value)
+    }
+
+    @Test
+    fun `start uses the chosen assignment over the last one used`() = runTest {
+        tracker.switchTo(customerA)
+        clock.now = dt("2026-12-02 12:00")
+        tracker.stop()
+        tracker.select(customerB) // decided at lunch: Globex after lunch
+
+        clock.now = dt("2026-12-02 13:00")
+        val result = tracker.start() as StartResult.Started
+        assertEquals(customerB, result.block.assignmentId)
+    }
+
+    @Test
+    fun `cannot choose an archived assignment`() = runTest {
+        assignments.update(Assignment(id = customerB, name = "Customer B", isArchived = true))
+        assertFalse(tracker.select(customerB))
+    }
+
+    @Test
+    fun `an archived choice falls back to the last one used`() = runTest {
+        tracker.switchTo(customerA)
+        clock.now = dt("2026-12-02 12:00")
+        tracker.stop()
+        tracker.select(customerB)
+        assignments.update(Assignment(id = customerB, name = "Customer B", isArchived = true))
+
+        clock.now = dt("2026-12-02 13:00")
+        assertEquals(customerA, (tracker.start() as StartResult.Started).block.assignmentId)
+    }
+
+    @Test
+    fun `switching while running also becomes the choice for the next start`() = runTest {
+        tracker.switchTo(customerA)
+        clock.now = dt("2026-12-02 10:00")
+        tracker.switchTo(customerB)
+        assertEquals(customerB, selected.value.value)
     }
 }

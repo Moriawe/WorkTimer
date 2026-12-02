@@ -32,6 +32,16 @@ interface WorkBlockRepository {
     suspend fun delete(id: Long)
 }
 
+/**
+ * The assignment Start will use: the one you picked last, or the one the timer last ran on.
+ * Picking while stopped only changes this; it never starts the timer.
+ */
+interface SelectedAssignmentStore {
+    fun observe(): Flow<Long?>
+    suspend fun get(): Long?
+    suspend fun set(id: Long)
+}
+
 /** Runs several repository calls as one atomic unit (a Room transaction in the real app). */
 interface TransactionRunner {
     suspend fun <T> run(block: suspend () -> T): T

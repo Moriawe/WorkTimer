@@ -2,6 +2,7 @@ package com.moriawe.worktimer.domain
 
 import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.repository.AssignmentRepository
+import com.moriawe.worktimer.domain.repository.SelectedAssignmentStore
 import com.moriawe.worktimer.domain.repository.TransactionRunner
 import com.moriawe.worktimer.domain.repository.WorkBlockRepository
 import com.moriawe.worktimer.domain.rules.BlockError
@@ -47,16 +48,30 @@ class TimeTracker @Inject constructor(
     private val assignments: AssignmentRepository,
     private val transaction: TransactionRunner,
     private val clock: Clock,
+    private val selected: SelectedAssignmentStore,
     private val observers: Set<@JvmSuppressWildcards TimerObserver>,
 ) {
-    /** Resume the last used assignment. */
+    /** Start on the chosen assignment, or else the last one used. */
     suspend fun start(): StartResult = change {
         val now = now()
         autoStopLocked(now)
         blocks.getRunning()?.let { return@change StartResult.AlreadyRunning(it) }
-        val lastAssignmentId = blocks.getLatest()?.assignmentId
+        val chosen = selected.get()?.let { assignments.getById(it) }?.takeUnless { it.isArchived }?.id
+        val assignmentId = chosen
+            ?: blocks.getLatest()?.assignmentId
             ?: return@change StartResult.NeedsAssignment
-        startLocked(lastAssignmentId, now)
+        startLocked(assignmentId, now)
+    }
+
+    /**
+     * Choose the assignment the next Start will use. Does not start the timer.
+     * Returns false for an unknown or archived assignment.
+     */
+    suspend fun select(assignmentId: Long): Boolean = change {
+        val assignment = assignments.getById(assignmentId)
+        if (assignment == null || assignment.isArchived) return@change false
+        selected.set(assignmentId)
+        true
     }
 
     /** Start on [assignmentId]; if another assignment is running, stop it at the same instant. */
@@ -138,7 +153,10 @@ class TimeTracker @Inject constructor(
         val assignment = assignments.getById(assignmentId)
         if (assignment == null || assignment.isArchived) return StartResult.NeedsAssignment
         val block = WorkBlock(assignmentId = assignmentId, start = now, stop = null)
-        return StartResult.Started(block.copy(id = blocks.insert(block)))
+        val started = StartResult.Started(block.copy(id = blocks.insert(block)))
+        // What's running is what Start resumes after a stop.
+        selected.set(assignmentId)
+        return started
     }
 
     private suspend fun autoStopLocked(now: LocalDateTime): WorkBlock? {

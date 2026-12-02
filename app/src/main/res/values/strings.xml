@@ -36,7 +36,8 @@
     <string name="pick_assignment">Pick assignment</string>
     <string name="stopped">Stopped</string>
     <string name="running_since">Running since %1$s</string>
-    <string name="lunch_hint">Stop for lunch, start again after</string>
+    <string name="choose_assignment">Choose assignment</string>
+    <string name="chosen">Chosen</string>
     <string name="today_total">Today</string>
     <string name="blocks">Blocks</string>
     <string name="now">now</string>

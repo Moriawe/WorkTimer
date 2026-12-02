@@ -1,17 +1,23 @@
 package com.moriawe.worktimer.di
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.moriawe.worktimer.data.RoomAssignmentRepository
 import com.moriawe.worktimer.data.RoomTransactionRunner
 import com.moriawe.worktimer.data.RoomWorkBlockRepository
+import com.moriawe.worktimer.data.SelectedAssignmentPrefs
 import com.moriawe.worktimer.data.local.AssignmentDao
 import com.moriawe.worktimer.data.local.WorkBlockDao
 import com.moriawe.worktimer.data.local.WorkTimerDatabase
 import com.moriawe.worktimer.data.work.MidnightAutoStopScheduler
 import com.moriawe.worktimer.domain.TimerObserver
 import com.moriawe.worktimer.domain.repository.AssignmentRepository
+import com.moriawe.worktimer.domain.repository.SelectedAssignmentStore
 import com.moriawe.worktimer.domain.repository.TransactionRunner
 import com.moriawe.worktimer.domain.repository.WorkBlockRepository
 import dagger.Binds
@@ -39,6 +45,11 @@ object DataModule {
     fun provideWorkBlockDao(db: WorkTimerDatabase): WorkBlockDao = db.workBlockDao()
 
     @Provides
+    @Singleton
+    fun providePreferences(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
+
+    @Provides
     fun provideWorkManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
 
     /** Injected so tests can control "now". */
@@ -54,6 +65,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindWorkBlockRepository(impl: RoomWorkBlockRepository): WorkBlockRepository
+
+    @Binds
+    abstract fun bindSelectedAssignmentStore(impl: SelectedAssignmentPrefs): SelectedAssignmentStore
 
     @Binds
     abstract fun bindTransactionRunner(impl: RoomTransactionRunner): TransactionRunner

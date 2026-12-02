@@ -21,7 +21,7 @@ class TodayStateTest {
 
     @Test
     fun `first use has nothing to resume`() {
-        val state = buildTodayState(dt("2026-12-02 08:00"), emptyList(), null, null, all, false)
+        val state = buildTodayState(dt("2026-12-02 08:00"), emptyList(), null, null, null, all, false)
         assertNull(state.current)
         assertFalse(state.isRunning)
         assertEquals(Duration.ZERO, state.total)
@@ -32,7 +32,7 @@ class TodayStateTest {
     fun `running block drives elapsed, current and total`() {
         val done = block(1, acme, "2026-12-02 08:00", "2026-12-02 10:30")
         val running = block(2, globex, "2026-12-02 10:30", null)
-        val state = buildTodayState(dt("2026-12-02 11:00:15"), listOf(done, running), running, running, all, false)
+        val state = buildTodayState(dt("2026-12-02 11:00:15"), listOf(done, running), running, running, null, all, false)
 
         assertTrue(state.isRunning)
         assertEquals(globex, state.current)
@@ -46,7 +46,7 @@ class TodayStateTest {
     @Test
     fun `when stopped, current is the last used assignment, even from an earlier day`() {
         val yesterday = block(1, globex, "2026-12-01 08:00", "2026-12-01 16:00")
-        val state = buildTodayState(dt("2026-12-02 07:00"), emptyList(), null, yesterday, all, false)
+        val state = buildTodayState(dt("2026-12-02 07:00"), emptyList(), null, yesterday, null, all, false)
         assertEquals(globex, state.current)
         assertTrue(state.blocks.isEmpty())
     }
@@ -54,7 +54,22 @@ class TodayStateTest {
     @Test
     fun `archived last assignment is not offered for resume`() {
         val last = block(1, initech, "2026-12-01 08:00", "2026-12-01 16:00")
-        val state = buildTodayState(dt("2026-12-02 07:00"), emptyList(), null, last, all, false)
+        val state = buildTodayState(dt("2026-12-02 07:00"), emptyList(), null, last, null, all, false)
         assertNull(state.current)
+    }
+
+    @Test
+    fun `chosen assignment shows when stopped, over the last one used`() {
+        val yesterday = block(1, acme, "2026-12-01 08:00", "2026-12-01 16:00")
+        val state = buildTodayState(dt("2026-12-02 07:00"), emptyList(), null, yesterday, globex.id, all, false)
+        assertEquals(globex, state.current)
+        assertFalse(state.isRunning)
+    }
+
+    @Test
+    fun `archived choice falls back to the last one used`() {
+        val yesterday = block(1, acme, "2026-12-01 08:00", "2026-12-01 16:00")
+        val state = buildTodayState(dt("2026-12-02 07:00"), emptyList(), null, yesterday, initech.id, all, false)
+        assertEquals(acme, state.current)
     }
 }

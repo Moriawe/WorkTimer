@@ -8,6 +8,7 @@ import com.moriawe.worktimer.domain.TimeTracker
 import com.moriawe.worktimer.domain.model.Assignment
 import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.repository.AssignmentRepository
+import com.moriawe.worktimer.domain.repository.SelectedAssignmentStore
 import com.moriawe.worktimer.domain.repository.WorkBlockRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,6 +45,7 @@ class TodayViewModel @Inject constructor(
     private val tracker: TimeTracker,
     assignments: AssignmentRepository,
     blocks: WorkBlockRepository,
+    selected: SelectedAssignmentStore,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -67,14 +69,19 @@ class TodayViewModel @Inject constructor(
 
     private val showPicker = MutableStateFlow(false)
 
+    /** Set when Start opened the picker: picking then also starts. Opening from the chip only chooses. */
+    private val startAfterPick = MutableStateFlow(false)
+
     val state: StateFlow<TodayUiState> =
         combine(
             combine(now, todayBlocks, blocks.observeRunning(), blocks.observeLatest(), assignments.observeAll()) { now, day, running, latest, all ->
                 Inputs(now, day, running, latest, all)
             },
+            selected.observe(),
             showPicker,
-        ) { inputs, picker ->
-            buildTodayState(inputs.now, inputs.day, inputs.running, inputs.latest, inputs.assignments, picker)
+            startAfterPick,
+        ) { inputs, selectedId, picker, startAfter ->
+            buildTodayState(inputs.now, inputs.day, inputs.running, inputs.latest, selectedId, inputs.assignments, picker, startAfter)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 
     private class Inputs(
@@ -94,7 +101,10 @@ class TodayViewModel @Inject constructor(
                 }
             } else {
                 when (tracker.start()) {
-                    StartResult.NeedsAssignment -> showPicker.value = true
+                    StartResult.NeedsAssignment -> {
+                        startAfterPick.value = true
+                        showPicker.value = true
+                    }
                     is StartResult.Started, is StartResult.AlreadyRunning -> Unit
                 }
             }
@@ -102,6 +112,7 @@ class TodayViewModel @Inject constructor(
     }
 
     fun onOpenPicker() {
+        startAfterPick.value = false
         showPicker.value = true
     }
 
@@ -109,10 +120,21 @@ class TodayViewModel @Inject constructor(
         showPicker.value = false
     }
 
-    /** Pick an assignment: switches if running, starts if stopped. */
+    /**
+     * Running: switch to the picked assignment at once.
+     * Stopped: only choose it for the next Start, unless Start is what opened the picker.
+     */
     fun onPick(assignmentId: Long) {
+        val start = startAfterPick.value
         showPicker.value = false
-        viewModelScope.launch { tracker.switchTo(assignmentId) }
+        startAfterPick.value = false
+        viewModelScope.launch {
+            when {
+                state.value.isRunning -> tracker.switchTo(assignmentId)
+                start -> if (tracker.select(assignmentId)) tracker.start()
+                else -> tracker.select(assignmentId)
+            }
+        }
     }
 
     fun onDelete(block: WorkBlock) {
