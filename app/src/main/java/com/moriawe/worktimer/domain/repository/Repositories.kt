@@ -20,6 +20,7 @@ interface WorkBlockRepository {
 
     /** The block with the latest start, running or not. Used for "resume last assignment". */
     suspend fun getLatest(): WorkBlock?
+    fun observeLatest(): Flow<WorkBlock?>
     suspend fun getById(id: Long): WorkBlock?
 
     /** Blocks whose start date is within [from]..[to], both inclusive, sorted by start. */

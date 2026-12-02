@@ -31,4 +31,21 @@
     <string name="error_name_too_long">Högst %1$d tecken</string>
     <string name="error_name_duplicate">Det finns redan ett uppdrag med det namnet</string>
     <string name="error_name_duplicate_archived">Ett arkiverat uppdrag har det namnet. Återställ det i stället.</string>
+
+    <!-- Today -->
+    <string name="pick_assignment">Välj uppdrag</string>
+    <string name="stopped">Stoppad</string>
+    <string name="running_since">Igång sedan %1$s</string>
+    <string name="lunch_hint">Stoppa för lunch, starta igen efteråt</string>
+    <string name="today_total">Idag</string>
+    <string name="blocks">Pass</string>
+    <string name="now">nu</string>
+    <string name="needs_review">kontrollera</string>
+    <string name="delete">Ta bort</string>
+    <string name="block_deleted">Passet togs bort</string>
+    <string name="auto_stopped_message">Timern var igång %1$s och stoppades 23:59. Kontrollera tiden i Rapport.</string>
+    <string name="switch_to">Byt till</string>
+    <string name="start_on">Starta på</string>
+    <string name="running_now">Pågår nu</string>
+    <string name="manage_assignments">Hantera uppdrag</string>
 </resources>

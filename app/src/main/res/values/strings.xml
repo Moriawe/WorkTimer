@@ -31,4 +31,21 @@
     <string name="error_name_too_long">At most %1$d characters</string>
     <string name="error_name_duplicate">An assignment with this name already exists</string>
     <string name="error_name_duplicate_archived">An archived assignment has this name. Restore it instead.</string>
+
+    <!-- Today -->
+    <string name="pick_assignment">Pick assignment</string>
+    <string name="stopped">Stopped</string>
+    <string name="running_since">Running since %1$s</string>
+    <string name="lunch_hint">Stop for lunch, start again after</string>
+    <string name="today_total">Today</string>
+    <string name="blocks">Blocks</string>
+    <string name="now">now</string>
+    <string name="needs_review">check this</string>
+    <string name="delete">Delete</string>
+    <string name="block_deleted">Block deleted</string>
+    <string name="auto_stopped_message">The timer was left running on %1$s and was stopped at 23:59. Check the time in Report.</string>
+    <string name="switch_to">Switch to</string>
+    <string name="start_on">Start on</string>
+    <string name="running_now">Running now</string>
+    <string name="manage_assignments">Manage assignments</string>
 </resources>

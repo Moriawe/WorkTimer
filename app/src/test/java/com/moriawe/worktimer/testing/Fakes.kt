@@ -50,6 +50,7 @@ class FakeWorkBlockRepository : WorkBlockRepository {
     override fun observeRunning() = items.map { list -> list.find { it.isRunning } }
     override suspend fun getRunning() = items.value.find { it.isRunning }
     override suspend fun getLatest() = items.value.maxByOrNull { it.start }
+    override fun observeLatest() = items.map { list -> list.maxByOrNull { it.start } }
     override suspend fun getById(id: Long) = items.value.find { it.id == id }
 
     override fun observeBetween(from: LocalDate, to: LocalDate) = items.map { filter(it, from, to) }

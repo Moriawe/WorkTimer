@@ -82,6 +82,7 @@ class WorkBlockDaoTest {
         assertEquals(runningId, blocks.getRunning()?.id)
         assertEquals(runningId, blocks.observeRunning().first()?.id)
         assertEquals(b, blocks.getLatest()?.assignmentId)
+        assertEquals(b, blocks.observeLatest().first()?.assignmentId)
     }
 
     @Test

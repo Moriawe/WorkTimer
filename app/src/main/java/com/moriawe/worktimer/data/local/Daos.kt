@@ -36,6 +36,9 @@ interface WorkBlockDao {
     @Query("SELECT * FROM work_block ORDER BY start_time DESC LIMIT 1")
     suspend fun getLatest(): WorkBlockEntity?
 
+    @Query("SELECT * FROM work_block ORDER BY start_time DESC LIMIT 1")
+    fun observeLatest(): Flow<WorkBlockEntity?>
+
     @Query("SELECT * FROM work_block WHERE id = :id")
     suspend fun getById(id: Long): WorkBlockEntity?
 

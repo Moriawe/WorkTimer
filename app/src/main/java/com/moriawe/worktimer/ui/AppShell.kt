@@ -57,7 +57,7 @@ fun AppShell() {
     ) { padding ->
         val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when (tab) {
-            Tab.Today -> TodayScreen(modifier)
+            Tab.Today -> TodayScreen(onManageAssignments = { tab = Tab.Assignments }, modifier = modifier)
             Tab.Report -> ReportScreen(modifier)
             Tab.Assignments -> AssignmentsScreen(modifier)
         }

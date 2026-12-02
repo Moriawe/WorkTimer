@@ -32,6 +32,7 @@ class RoomWorkBlockRepository @Inject constructor(
     override fun observeRunning(): Flow<WorkBlock?> = dao.observeRunning().map { it?.toDomain() }
     override suspend fun getRunning(): WorkBlock? = dao.getRunning()?.toDomain()
     override suspend fun getLatest(): WorkBlock? = dao.getLatest()?.toDomain()
+    override fun observeLatest(): Flow<WorkBlock?> = dao.observeLatest().map { it?.toDomain() }
     override suspend fun getById(id: Long): WorkBlock? = dao.getById(id)?.toDomain()
 
     override fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<WorkBlock>> =
