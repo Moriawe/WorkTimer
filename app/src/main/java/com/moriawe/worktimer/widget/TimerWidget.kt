@@ -6,6 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
+import androidx.glance.layout.height
+import androidx.glance.layout.fillMaxWidth
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.LocalSize
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.sp
 import androidx.glance.Button
 import androidx.glance.ButtonDefaults
@@ -77,6 +82,11 @@ private fun Context.widgetDeps() = EntryPointAccessors.fromApplication(applicati
  */
 class TimerWidget : GlanceAppWidget() {
 
+    /** Lay out for the actual size: one row when short, stacked when there's room. */
+    override val sizeMode = SizeMode.Responsive(
+        setOf(DpSize(110.dp, 40.dp), DpSize(110.dp, STACKED_MIN_HEIGHT)),
+    )
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val deps = context.widgetDeps()
         val today = LocalDate.now(deps.clock())
@@ -99,6 +109,9 @@ class TimerWidget : GlanceAppWidget() {
     }
 }
 
+/** Below this height there is only room for one row: text and button side by side. */
+private val STACKED_MIN_HEIGHT = 90.dp
+
 @Composable
 private fun WidgetContent(state: WidgetState) {
     val context = LocalContext.current
@@ -106,49 +119,69 @@ private fun WidgetContent(state: WidgetState) {
         state.since != null -> context.getString(R.string.widget_since, state.since.toClockTime())
         else -> context.getString(R.string.widget_today, state.todayTotal.toHoursMinutes())
     }
+    val stacked = LocalSize.current.height >= STACKED_MIN_HEIGHT
+    val background = GlanceModifier
+        .fillMaxSize()
+        .background(GlanceTheme.colors.widgetBackground)
+        .cornerRadius(16.dp)
+        .padding(horizontal = 12.dp, vertical = 8.dp)
 
-    Row(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(GlanceTheme.colors.widgetBackground)
-            .cornerRadius(16.dp)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Tapping the text opens the app (that's where you switch assignment).
-        Column(
-            modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity<MainActivity>()),
-        ) {
-            Text(
-                state.assignmentName ?: context.getString(R.string.pick_assignment),
-                maxLines = 1,
-                style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium),
-            )
-            Text(
-                status,
-                maxLines = 1,
-                style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-            )
+    if (stacked) {
+        // Tall enough: name and status on top with room to breathe, a wide button below.
+        Column(modifier = background, verticalAlignment = Alignment.CenterVertically) {
+            Labels(state, status, nameLines = 2, modifier = GlanceModifier.fillMaxWidth())
+            Spacer(GlanceModifier.height(8.dp))
+            ToggleButton(state, GlanceModifier.fillMaxWidth())
         }
-        Spacer(GlanceModifier.width(8.dp))
-        Button(
-            text = context.getString(if (state.isRunning) R.string.stop else R.string.start),
-            onClick = if (!state.isRunning && state.assignmentName == null) {
-                // Nothing to start on: open the app's picker directly (picking there starts the timer).
-                actionStartActivityIntent(pickAndStartIntent(context))
-            } else {
-                actionRunCallback<ToggleTimerAction>()
-            },
-            colors = if (state.isRunning) {
-                ButtonDefaults.buttonColors(
-                    backgroundColor = GlanceTheme.colors.error,
-                    contentColor = GlanceTheme.colors.onError,
-                )
-            } else {
-                ButtonDefaults.buttonColors()
-            },
+    } else {
+        // One row: text and button side by side.
+        Row(modifier = background, verticalAlignment = Alignment.CenterVertically) {
+            Labels(state, status, nameLines = 1, modifier = GlanceModifier.defaultWeight())
+            Spacer(GlanceModifier.width(8.dp))
+            ToggleButton(state, GlanceModifier)
+        }
+    }
+}
+
+/** Tapping the text opens the app (that's where you switch assignment). */
+@Composable
+private fun Labels(state: WidgetState, status: String, nameLines: Int, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    Column(modifier = modifier.clickable(actionStartActivity<MainActivity>())) {
+        Text(
+            state.assignmentName ?: context.getString(R.string.pick_assignment),
+            maxLines = nameLines,
+            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium),
+        )
+        Text(
+            status,
+            maxLines = 1,
+            style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
         )
     }
+}
+
+@Composable
+private fun ToggleButton(state: WidgetState, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    Button(
+        text = context.getString(if (state.isRunning) R.string.stop else R.string.start),
+        onClick = if (!state.isRunning && state.assignmentName == null) {
+            // Nothing to start on: open the app's picker directly (picking there starts the timer).
+            actionStartActivityIntent(pickAndStartIntent(context))
+        } else {
+            actionRunCallback<ToggleTimerAction>()
+        },
+        colors = if (state.isRunning) {
+            ButtonDefaults.buttonColors(
+                backgroundColor = GlanceTheme.colors.error,
+                contentColor = GlanceTheme.colors.onError,
+            )
+        } else {
+            ButtonDefaults.buttonColors()
+        },
+        modifier = modifier,
+    )
 }
 
 /** Start/Stop from the home screen, without opening the app. */
