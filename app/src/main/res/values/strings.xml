@@ -48,4 +48,20 @@
     <string name="start_on">Start on</string>
     <string name="running_now">Running now</string>
     <string name="manage_assignments">Manage assignments</string>
+
+    <!-- Block editor -->
+    <string name="add_time">Add time</string>
+    <string name="edit_block">Edit block</string>
+    <string name="assignment">Assignment</string>
+    <string name="date">Date</string>
+    <string name="start_time">Start</string>
+    <string name="end_time">End</string>
+    <string name="running">Running</string>
+    <string name="duration">Duration %1$s</string>
+    <string name="ok">OK</string>
+    <string name="error_no_assignment">Pick an assignment</string>
+    <string name="error_stop_not_after_start">End must be after start</string>
+    <string name="error_in_future">Time cannot be in the future</string>
+    <string name="error_overlaps">Overlaps another block that day</string>
+    <string name="error_crosses_midnight">A block must start and end on the same day</string>
 </resources>

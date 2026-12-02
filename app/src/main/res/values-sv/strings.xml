@@ -48,4 +48,20 @@
     <string name="start_on">Starta på</string>
     <string name="running_now">Pågår nu</string>
     <string name="manage_assignments">Hantera uppdrag</string>
+
+    <!-- Block editor -->
+    <string name="add_time">Lägg till tid</string>
+    <string name="edit_block">Ändra pass</string>
+    <string name="assignment">Uppdrag</string>
+    <string name="date">Datum</string>
+    <string name="start_time">Start</string>
+    <string name="end_time">Slut</string>
+    <string name="running">Pågår</string>
+    <string name="duration">Längd %1$s</string>
+    <string name="ok">OK</string>
+    <string name="error_no_assignment">Välj ett uppdrag</string>
+    <string name="error_stop_not_after_start">Slutet måste vara efter starten</string>
+    <string name="error_in_future">Tiden kan inte vara i framtiden</string>
+    <string name="error_overlaps">Krockar med ett annat pass den dagen</string>
+    <string name="error_crosses_midnight">Ett pass måste börja och sluta samma dag</string>
 </resources>

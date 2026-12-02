@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -58,6 +59,8 @@ import com.moriawe.worktimer.R
 import com.moriawe.worktimer.domain.model.Assignment
 import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.report.toHoursMinutes
+import com.moriawe.worktimer.ui.editor.BlockEditorSheet
+import com.moriawe.worktimer.ui.editor.BlockEditorViewModel
 import com.moriawe.worktimer.ui.theme.WorkTimerTheme
 import com.moriawe.worktimer.ui.toClockTime
 import com.moriawe.worktimer.ui.toDayTitle
@@ -68,6 +71,7 @@ fun TodayScreen(
     onManageAssignments: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
+    editor: BlockEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -98,8 +102,12 @@ fun TodayScreen(
         onStartStop = viewModel::onStartStop,
         onOpenPicker = viewModel::onOpenPicker,
         onDelete = viewModel::onDelete,
+        onEdit = editor::edit,
+        onAdd = { editor.addOn(state.date) },
         modifier = modifier,
     )
+
+    BlockEditorSheet(editor)
 
     if (state.showPicker) {
         AssignmentPicker(
@@ -124,6 +132,8 @@ private fun TodayContent(
     onStartStop: () -> Unit,
     onOpenPicker: () -> Unit,
     onDelete: (WorkBlock) -> Unit,
+    onEdit: (WorkBlock) -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -174,21 +184,29 @@ private fun TodayContent(
                 }
             }
 
-            if (state.blocks.isNotEmpty()) {
-                item(key = "blocks-header") {
+            item(key = "blocks-header") {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         stringResource(R.string.blocks),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 4.dp),
+                        modifier = Modifier.weight(1f),
                     )
-                }
-                items(state.blocks, key = { "block-${it.block.id}" }) { row ->
-                    if (row.block.isRunning) {
-                        BlockItem(row)
-                    } else {
-                        SwipeToDelete(onDelete = { onDelete(row.block) }) { BlockItem(row) }
+                    TextButton(onClick = onAdd) {
+                        Icon(painterResource(R.drawable.add), contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.add_time))
                     }
+                }
+            }
+            items(state.blocks, key = { "block-${it.block.id}" }) { row ->
+                if (row.block.isRunning) {
+                    BlockItem(row, onClick = { onEdit(row.block) })
+                } else {
+                    SwipeToDelete(onDelete = { onDelete(row.block) }) { BlockItem(row, onClick = { onEdit(row.block) }) }
                 }
             }
         }
@@ -252,10 +270,11 @@ private fun TimerSection(state: TodayUiState, onStartStop: () -> Unit, onOpenPic
 }
 
 @Composable
-private fun BlockItem(row: BlockRow) {
+private fun BlockItem(row: BlockRow, onClick: () -> Unit) {
     val block = row.block
     val end = block.stop?.toClockTime() ?: stringResource(R.string.now)
     ListItem(
+        modifier = Modifier.clickable(onClick = onClick),
         headlineContent = { Text(row.assignmentName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Text(
@@ -352,7 +371,7 @@ private fun TodayPreview() {
         TodayContent(
             state = previewState(),
             snackbar = remember { SnackbarHostState() },
-            onStartStop = {}, onOpenPicker = {}, onDelete = {},
+            onStartStop = {}, onOpenPicker = {}, onDelete = {}, onEdit = {}, onAdd = {},
         )
     }
 }
