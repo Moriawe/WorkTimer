@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 by default (name above the button); can shrink to 2x1 (side by side). Redrawn on every timer change; the hourly update only keeps
+<!-- 2x1: name on top, status and Start/Stop below. Redrawn on every timer change; the hourly update only keeps
      "Today 0:00" right after midnight when the timer isn't running. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
@@ -10,6 +10,6 @@
     android:minResizeHeight="40dp"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
-    android:targetCellHeight="2"
+    android:targetCellHeight="1"
     android:updatePeriodMillis="3600000"
     android:widgetCategory="home_screen" />

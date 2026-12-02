@@ -109,8 +109,11 @@ class TimerWidget : GlanceAppWidget() {
     }
 }
 
-/** Below this height there is only room for one row: text and button side by side. */
-private val STACKED_MIN_HEIGHT = 90.dp
+/**
+ * From this height there's room for the name on its own line above the status and button,
+ * which a normal one-row (2x1) widget has on most launchers. Below it, everything shares one line.
+ */
+private val STACKED_MIN_HEIGHT = 70.dp
 
 @Composable
 private fun WidgetContent(state: WidgetState) {
@@ -124,41 +127,50 @@ private fun WidgetContent(state: WidgetState) {
         .fillMaxSize()
         .background(GlanceTheme.colors.widgetBackground)
         .cornerRadius(16.dp)
-        .padding(horizontal = 12.dp, vertical = 8.dp)
+        .padding(horizontal = 12.dp, vertical = 6.dp)
+    // Tapping the text opens the app (that's where you switch assignment).
+    val openApp = actionStartActivity<MainActivity>()
 
     if (stacked) {
-        // Tall enough: name and status on top with room to breathe, a wide button below.
+        // Name gets the full width on top; status and button share the line below.
         Column(modifier = background, verticalAlignment = Alignment.CenterVertically) {
-            Labels(state, status, nameLines = 2, modifier = GlanceModifier.fillMaxWidth())
-            Spacer(GlanceModifier.height(8.dp))
-            ToggleButton(state, GlanceModifier.fillMaxWidth())
+            NameText(state, GlanceModifier.fillMaxWidth().clickable(openApp))
+            Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                StatusText(status, GlanceModifier.defaultWeight().clickable(openApp))
+                ToggleButton(state, GlanceModifier)
+            }
         }
     } else {
-        // One row: text and button side by side.
+        // Very short: everything on one line.
         Row(modifier = background, verticalAlignment = Alignment.CenterVertically) {
-            Labels(state, status, nameLines = 1, modifier = GlanceModifier.defaultWeight())
+            Column(modifier = GlanceModifier.defaultWeight().clickable(openApp)) {
+                NameText(state, GlanceModifier)
+                StatusText(status, GlanceModifier)
+            }
             Spacer(GlanceModifier.width(8.dp))
             ToggleButton(state, GlanceModifier)
         }
     }
 }
 
-/** Tapping the text opens the app (that's where you switch assignment). */
 @Composable
-private fun Labels(state: WidgetState, status: String, nameLines: Int, modifier: GlanceModifier) {
-    val context = LocalContext.current
-    Column(modifier = modifier.clickable(actionStartActivity<MainActivity>())) {
-        Text(
-            state.assignmentName ?: context.getString(R.string.pick_assignment),
-            maxLines = nameLines,
-            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium),
-        )
-        Text(
-            status,
-            maxLines = 1,
-            style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
-        )
-    }
+private fun NameText(state: WidgetState, modifier: GlanceModifier) {
+    Text(
+        state.assignmentName ?: LocalContext.current.getString(R.string.pick_assignment),
+        maxLines = 1,
+        modifier = modifier,
+        style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium),
+    )
+}
+
+@Composable
+private fun StatusText(status: String, modifier: GlanceModifier) {
+    Text(
+        status,
+        maxLines = 1,
+        modifier = modifier,
+        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 13.sp),
+    )
 }
 
 @Composable
