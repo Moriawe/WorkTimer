@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WorkTimer2"
+rootProject.name = "WorkTimer"
 include(":app")
  
