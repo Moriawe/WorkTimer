@@ -11,6 +11,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,8 +36,15 @@ enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
  * dialogs), so a saved tab enum is all the "navigation" the app needs.
  */
 @Composable
-fun AppShell() {
+fun AppShell(
+    pickAndStart: Boolean = false,
+    onPickAndStartHandled: () -> Unit = {},
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.Today) }
+    // The widget asked to pick an assignment: that happens on Today.
+    LaunchedEffect(pickAndStart) {
+        if (pickAndStart) tab = Tab.Today
+    }
 
     Scaffold(
         // Each screen draws its own top bar, so only the bottom bar's space is reserved here.
@@ -57,7 +65,12 @@ fun AppShell() {
     ) { padding ->
         val modifier = Modifier.padding(padding).consumeWindowInsets(padding)
         when (tab) {
-            Tab.Today -> TodayScreen(onManageAssignments = { tab = Tab.Assignments }, modifier = modifier)
+            Tab.Today -> TodayScreen(
+                onManageAssignments = { tab = Tab.Assignments },
+                pickAndStart = pickAndStart,
+                onPickAndStartHandled = onPickAndStartHandled,
+                modifier = modifier,
+            )
             Tab.Report -> ReportScreen(modifier)
             Tab.Assignments -> AssignmentsScreen(modifier)
         }

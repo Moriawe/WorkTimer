@@ -116,6 +116,12 @@ class TodayViewModel @Inject constructor(
         showPicker.value = true
     }
 
+    /** From the widget: Start had nothing to start on, so pick one and start. */
+    fun onPickAndStartRequested() {
+        startAfterPick.value = true
+        showPicker.value = true
+    }
+
     fun onDismissPicker() {
         showPicker.value = false
     }

@@ -16,6 +16,7 @@ import com.moriawe.worktimer.data.local.WorkBlockDao
 import com.moriawe.worktimer.data.local.WorkTimerDatabase
 import com.moriawe.worktimer.data.work.MidnightAutoStopScheduler
 import com.moriawe.worktimer.domain.TimerObserver
+import com.moriawe.worktimer.widget.WidgetUpdater
 import com.moriawe.worktimer.domain.repository.AssignmentRepository
 import com.moriawe.worktimer.domain.repository.SelectedAssignmentStore
 import com.moriawe.worktimer.domain.repository.TransactionRunner
@@ -72,8 +73,12 @@ abstract class RepositoryModule {
     @Binds
     abstract fun bindTransactionRunner(impl: RoomTransactionRunner): TransactionRunner
 
-    /** Everything that must follow the timer outside the database. The widget joins in step 8. */
+    /** Everything that must follow the timer outside the database. */
     @Binds
     @IntoSet
     abstract fun bindMidnightScheduler(impl: MidnightAutoStopScheduler): TimerObserver
+
+    @Binds
+    @IntoSet
+    abstract fun bindWidgetUpdater(impl: WidgetUpdater): TimerObserver
 }

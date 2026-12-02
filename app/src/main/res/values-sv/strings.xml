@@ -76,4 +76,9 @@
     <string name="no_time_logged">Ingen tid loggad</string>
     <string name="review_banner">Timern var igång över natten %1$d dag(ar). Kontrollera de markerade dagarna.</string>
     <string name="check">Kontrollera</string>
+
+    <!-- Widget -->
+    <string name="widget_description">Starta och stoppa timern från hemskärmen</string>
+    <string name="widget_since">Sedan %1$s</string>
+    <string name="widget_today">Idag %1$s</string>
 </resources>

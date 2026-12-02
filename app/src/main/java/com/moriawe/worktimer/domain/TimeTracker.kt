@@ -51,6 +51,8 @@ class TimeTracker @Inject constructor(
     private val selected: SelectedAssignmentStore,
     private val observers: Set<@JvmSuppressWildcards TimerObserver>,
 ) {
+    suspend fun isRunning(): Boolean = blocks.getRunning() != null
+
     /** Start on the chosen assignment, or else the last one used. */
     suspend fun start(): StartResult = change {
         val now = now()

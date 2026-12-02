@@ -71,11 +71,20 @@ import com.moriawe.worktimer.ui.toHoursMinutesSeconds
 fun TodayScreen(
     onManageAssignments: () -> Unit,
     modifier: Modifier = Modifier,
+    pickAndStart: Boolean = false,
+    onPickAndStartHandled: () -> Unit = {},
     viewModel: TodayViewModel = hiltViewModel(),
     editor: BlockEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(pickAndStart) {
+        if (pickAndStart) {
+            viewModel.onPickAndStartRequested()
+            onPickAndStartHandled()
+        }
+    }
 
     val autoStoppedText = stringResource(R.string.auto_stopped_message)
     val deletedText = stringResource(R.string.block_deleted)
