@@ -121,4 +121,19 @@ class ReportsTest {
         val month = ReportPeriod.Month(YearMonth.of(2026, 12))
         assertEquals(YearMonth.of(2027, 1), month.next().yearMonth)
     }
+
+    // Regression: the old app grouped by "December" / "02 Dec" without the year,
+    // so the same date a year apart was merged into one.
+    @Test
+    fun `same date a year apart stays separate`() {
+        val blocks = listOf(
+            block(1, "2025-12-02 08:00", "2025-12-02 16:00"), // 8:00 last year
+            block(1, "2026-12-02 08:00", "2026-12-02 10:00"), // 2:00 this year
+        )
+        val farFuture = dt("2027-06-01 00:00")
+        assertEquals(minutes(120), buildReport(ReportPeriod.Month(YearMonth.of(2026, 12)), blocks, farFuture).total)
+        assertEquals(minutes(480), buildReport(ReportPeriod.Month(YearMonth.of(2025, 12)), blocks, farFuture).total)
+        assertEquals(minutes(120), buildReport(ReportPeriod.weekOf(LocalDate.of(2026, 12, 2)), blocks, farFuture).total)
+        assertEquals(minutes(120), summarizeDay(LocalDate.of(2026, 12, 2), blocks, farFuture).total)
+    }
 }

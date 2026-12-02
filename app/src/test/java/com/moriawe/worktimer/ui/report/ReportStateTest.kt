@@ -70,4 +70,17 @@ class ReportStateTest {
         assertEquals(LocalDate.of(2026, 12, 1), s.expanded)
         assertEquals("Acme AB", s.days[1].blocks.single().assignmentName)
     }
+
+    @Test
+    fun `assignment with no time, or under a minute, does not show`() {
+        val globex = Assignment(3, "Globex")
+        val blocks = listOf(
+            block(acme, "2026-12-01 08:00", "2026-12-01 16:00"),
+            block(globex, "2026-12-01 16:00", "2026-12-01 16:00:40"), // 40 seconds
+        )
+        val s = buildReportState(week, blocks, all + globex, now, null)
+        assertEquals(listOf("Acme AB"), s.totals.map { it.name })
+        assertEquals(listOf("Acme AB"), s.days[1].split.map { it.name })
+        assertTrue(s.days[0].split.isEmpty()) // Monday: nothing logged, nothing listed
+    }
 }

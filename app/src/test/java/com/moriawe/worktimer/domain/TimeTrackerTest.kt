@@ -288,4 +288,14 @@ class TimeTrackerTest {
         tracker.deleteBlock(all.single().id)
         assertEquals(2, notified.size)
     }
+
+    // Regression: registering time on the same date a year later must not replace the old one.
+    @Test
+    fun `same date a year apart are two separate blocks`() = runTest {
+        clock.now = dt("2027-12-02 18:00")
+        tracker.saveBlock(WorkBlock(assignmentId = customerA, start = dt("2026-12-02 08:00"), stop = dt("2026-12-02 16:00")))
+        tracker.saveBlock(WorkBlock(assignmentId = customerA, start = dt("2027-12-02 08:00"), stop = dt("2027-12-02 12:00")))
+
+        assertEquals(listOf(dt("2026-12-02 16:00"), dt("2027-12-02 12:00")), all.map { it.stop })
+    }
 }
