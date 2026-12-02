@@ -12,6 +12,9 @@ interface AssignmentDao {
     @Query("SELECT * FROM assignment ORDER BY name COLLATE NOCASE")
     fun observeAll(): Flow<List<AssignmentEntity>>
 
+    @Query("SELECT * FROM assignment ORDER BY name COLLATE NOCASE")
+    suspend fun getAll(): List<AssignmentEntity>
+
     @Query("SELECT * FROM assignment WHERE id = :id")
     suspend fun getById(id: Long): AssignmentEntity?
 

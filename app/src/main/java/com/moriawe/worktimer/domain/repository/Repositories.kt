@@ -8,6 +8,7 @@ import java.time.LocalDate
 interface AssignmentRepository {
     /** All assignments, archived included, sorted by name. */
     fun observeAll(): Flow<List<Assignment>>
+    suspend fun getAll(): List<Assignment>
     suspend fun getById(id: Long): Assignment?
     suspend fun insert(assignment: Assignment): Long
     suspend fun update(assignment: Assignment)

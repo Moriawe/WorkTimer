@@ -119,6 +119,6 @@ class ReportsTest {
         assertEquals(LocalDate.of(2026, 11, 23), week.previous().first)
 
         val month = ReportPeriod.Month(YearMonth.of(2026, 12))
-        assertEquals(YearMonth.of(2027, 1), (month.next() as ReportPeriod.Month).yearMonth)
+        assertEquals(YearMonth.of(2027, 1), month.next().yearMonth)
     }
 }

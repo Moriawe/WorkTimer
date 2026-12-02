@@ -20,6 +20,7 @@ class RoomAssignmentRepository @Inject constructor(
     private val dao: AssignmentDao,
 ) : AssignmentRepository {
     override fun observeAll(): Flow<List<Assignment>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
+    override suspend fun getAll(): List<Assignment> = dao.getAll().map { it.toDomain() }
     override suspend fun getById(id: Long): Assignment? = dao.getById(id)?.toDomain()
     override suspend fun insert(assignment: Assignment): Long = dao.insert(assignment.toEntity())
     override suspend fun update(assignment: Assignment) = dao.update(assignment.toEntity())

@@ -30,6 +30,7 @@ class FakeAssignmentRepository : AssignmentRepository {
     private var nextId = 1L
 
     override fun observeAll(): Flow<List<Assignment>> = items.map { list -> list.sortedBy { it.name.lowercase() } }
+    override suspend fun getAll() = items.value.sortedBy { it.name.lowercase() }
     override suspend fun getById(id: Long) = items.value.find { it.id == id }
     override suspend fun insert(assignment: Assignment): Long {
         val id = nextId++

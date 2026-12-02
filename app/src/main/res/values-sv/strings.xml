@@ -1,6 +1,34 @@
 <resources>
     <string name="app_name">WorkTimer</string>
-    <string name="today">Idag</string>
+
+    <!-- Tabs -->
+    <string name="tab_today">Idag</string>
+    <string name="tab_report">Rapport</string>
+    <string name="tab_assignments">Uppdrag</string>
+    <string name="coming_soon">Kommer snart</string>
+
+    <!-- Common -->
     <string name="start">Start</string>
     <string name="stop">Stopp</string>
+    <string name="save">Spara</string>
+    <string name="cancel">Avbryt</string>
+    <string name="undo">Ångra</string>
+    <string name="more_options">Fler alternativ</string>
+
+    <!-- Assignments -->
+    <string name="add_assignment">Lägg till uppdrag</string>
+    <string name="rename_assignment">Byt namn på uppdrag</string>
+    <string name="name">Namn</string>
+    <string name="rename">Byt namn</string>
+    <string name="archive">Arkivera</string>
+    <string name="restore">Återställ</string>
+    <string name="show_archived">Visa arkiverade (%1$d)</string>
+    <string name="hide_archived">Dölj arkiverade (%1$d)</string>
+    <string name="no_assignments">Inga uppdrag än.\nLägg till kunderna du jobbar för.</string>
+    <string name="assignment_archived">%1$s arkiverades</string>
+    <string name="cannot_archive_running">Stoppa timern innan du arkiverar uppdraget</string>
+    <string name="error_name_blank">Skriv ett namn</string>
+    <string name="error_name_too_long">Högst %1$d tecken</string>
+    <string name="error_name_duplicate">Det finns redan ett uppdrag med det namnet</string>
+    <string name="error_name_duplicate_archived">Ett arkiverat uppdrag har det namnet. Återställ det i stället.</string>
 </resources>
