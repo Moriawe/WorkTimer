@@ -47,64 +47,66 @@ class TimeTracker @Inject constructor(
     private val assignments: AssignmentRepository,
     private val transaction: TransactionRunner,
     private val clock: Clock,
+    private val observers: Set<@JvmSuppressWildcards TimerObserver>,
 ) {
     /** Resume the last used assignment. */
-    suspend fun start(): StartResult = transaction.run {
+    suspend fun start(): StartResult = change {
         val now = now()
         autoStopLocked(now)
-        blocks.getRunning()?.let { return@run StartResult.AlreadyRunning(it) }
+        blocks.getRunning()?.let { return@change StartResult.AlreadyRunning(it) }
         val lastAssignmentId = blocks.getLatest()?.assignmentId
-            ?: return@run StartResult.NeedsAssignment
+            ?: return@change StartResult.NeedsAssignment
         startLocked(lastAssignmentId, now)
     }
 
     /** Start on [assignmentId]; if another assignment is running, stop it at the same instant. */
-    suspend fun switchTo(assignmentId: Long): StartResult = transaction.run {
+    suspend fun switchTo(assignmentId: Long): StartResult = change {
         val now = now()
         autoStopLocked(now)
         val running = blocks.getRunning()
         if (running != null) {
-            if (running.assignmentId == assignmentId) return@run StartResult.AlreadyRunning(running)
+            if (running.assignmentId == assignmentId) return@change StartResult.AlreadyRunning(running)
             val target = assignments.getById(assignmentId)
-            if (target == null || target.isArchived) return@run StartResult.NeedsAssignment
+            if (target == null || target.isArchived) return@change StartResult.NeedsAssignment
             closeLocked(running, now, autoStopped = false)
         }
         startLocked(assignmentId, now)
     }
 
-    suspend fun stop(): StopResult = transaction.run {
+    suspend fun stop(): StopResult = change {
         val now = now()
-        autoStopLocked(now)?.let { return@run StopResult.AutoStopped(it) }
-        val running = blocks.getRunning() ?: return@run StopResult.NotRunning
+        autoStopLocked(now)?.let { return@change StopResult.AutoStopped(it) }
+        val running = blocks.getRunning() ?: return@change StopResult.NotRunning
         closeLocked(running, now, autoStopped = false)
             ?.let { StopResult.Stopped(it) }
             ?: StopResult.NotRunning
     }
 
     /** Applies the midnight cut if needed. Call when the app or widget reads the timer state. */
-    suspend fun autoStopIfPastMidnight(): WorkBlock? = transaction.run { autoStopLocked(now()) }
+    suspend fun autoStopIfPastMidnight(): WorkBlock? =
+        transaction.run { autoStopLocked(now()) }?.also { notifyObservers() }
 
     /**
      * Adds (id == 0) or edits a block. Editing clears the auto-stopped flag, since you have
      * now looked at it. A running block (stop == null) can have its start edited.
      */
-    suspend fun saveBlock(block: WorkBlock): SaveResult = transaction.run {
+    suspend fun saveBlock(block: WorkBlock): SaveResult = change {
         val now = now()
         autoStopLocked(now)
-        if (assignments.getById(block.assignmentId) == null) return@run SaveResult.UnknownAssignment
+        if (assignments.getById(block.assignmentId) == null) return@change SaveResult.UnknownAssignment
 
         val existing = if (block.id != 0L) blocks.getById(block.id) else null
         val running = blocks.getRunning()
         val isTheRunningBlock = running != null && running.id == block.id
         if (block.stop == null && !isTheRunningBlock) {
             // Only the block that is actually running may be open-ended.
-            return@run SaveResult.Invalid(setOf(BlockError.StopNotAfterStart))
+            return@change SaveResult.Invalid(setOf(BlockError.StopNotAfterStart))
         }
 
         val sameDay = blocks.getBetween(block.date, block.date)
         val others = (sameDay + listOfNotNull(running)).distinctBy { it.id }.filter { it.id != block.id }
         val errors = validateBlock(block, others, now)
-        if (errors.isNotEmpty()) return@run SaveResult.Invalid(errors)
+        if (errors.isNotEmpty()) return@change SaveResult.Invalid(errors)
 
         val toSave = block.copy(autoStopped = false)
         if (existing == null) {
@@ -115,7 +117,20 @@ class TimeTracker @Inject constructor(
         }
     }
 
-    suspend fun deleteBlock(id: Long) = transaction.run { blocks.delete(id) }
+    suspend fun deleteBlock(id: Long) = change { blocks.delete(id) }
+
+    /** Runs [block] as one transaction, then tells observers what is running now. */
+    private suspend fun <T> change(block: suspend () -> T): T {
+        val result = transaction.run(block)
+        notifyObservers()
+        return result
+    }
+
+    private suspend fun notifyObservers() {
+        if (observers.isEmpty()) return
+        val running = blocks.getRunning()
+        observers.forEach { it.onTimerChanged(running) }
+    }
 
     // --- internals: only call inside transaction.run ---
 

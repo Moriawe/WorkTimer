@@ -20,7 +20,9 @@ class TimeTrackerTest {
     private val clock = TestClock(dt("2026-12-02 08:00"))
     private val assignments = FakeAssignmentRepository()
     private val blocks = FakeWorkBlockRepository()
-    private val tracker = TimeTracker(blocks, assignments, DirectTransactionRunner, clock)
+    /** Every "running" value observers were told about, in order. */
+    private val notified = mutableListOf<WorkBlock?>()
+    private val tracker = TimeTracker(blocks, assignments, DirectTransactionRunner, clock, setOf(TimerObserver { notified += it }))
 
     private var customerA = 0L
     private var customerB = 0L
@@ -252,5 +254,38 @@ class TimeTrackerTest {
         tracker.saveBlock(WorkBlock(assignmentId = customerA, start = dt("2026-12-01 08:00"), stop = dt("2026-12-01 09:00")))
         tracker.deleteBlock(all.single().id)
         assertTrue(all.isEmpty())
+    }
+
+    // --- observers ---
+
+    @Test
+    fun `observers hear about start, switch and stop`() = runTest {
+        tracker.switchTo(customerA)
+        clock.now = dt("2026-12-02 10:00")
+        tracker.switchTo(customerB)
+        clock.now = dt("2026-12-02 12:00")
+        tracker.stop()
+
+        assertEquals(listOf(customerA, customerB, null), notified.map { it?.assignmentId })
+    }
+
+    @Test
+    fun `observers hear about a midnight cut but not about a check that changes nothing`() = runTest {
+        tracker.switchTo(customerA)
+        notified.clear()
+
+        assertNull(tracker.autoStopIfPastMidnight())
+        assertTrue(notified.isEmpty())
+
+        clock.now = dt("2026-12-03 06:00")
+        tracker.autoStopIfPastMidnight()
+        assertEquals(listOf<WorkBlock?>(null), notified)
+    }
+
+    @Test
+    fun `observers hear about edits and deletes`() = runTest {
+        tracker.saveBlock(WorkBlock(assignmentId = customerA, start = dt("2026-12-01 08:00"), stop = dt("2026-12-01 09:00")))
+        tracker.deleteBlock(all.single().id)
+        assertEquals(2, notified.size)
     }
 }
