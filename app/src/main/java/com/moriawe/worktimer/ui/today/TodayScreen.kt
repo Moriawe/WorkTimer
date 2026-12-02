@@ -59,6 +59,7 @@ import com.moriawe.worktimer.R
 import com.moriawe.worktimer.domain.model.Assignment
 import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.report.toHoursMinutes
+import com.moriawe.worktimer.ui.BlockRow
 import com.moriawe.worktimer.ui.editor.BlockEditorSheet
 import com.moriawe.worktimer.ui.editor.BlockEditorViewModel
 import com.moriawe.worktimer.ui.theme.WorkTimerTheme

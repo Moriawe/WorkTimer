@@ -64,4 +64,15 @@
     <string name="error_in_future">Time cannot be in the future</string>
     <string name="error_overlaps">Overlaps another block that day</string>
     <string name="error_crosses_midnight">A block must start and end on the same day</string>
+
+    <!-- Report -->
+    <string name="week">Week</string>
+    <string name="month">Month</string>
+    <string name="week_title">Week %1$d</string>
+    <string name="previous_period">Previous</string>
+    <string name="next_period">Next</string>
+    <string name="period_total">Total</string>
+    <string name="no_time_logged">No time logged</string>
+    <string name="review_banner">Timer was left running on %1$d day(s). Check the flagged days.</string>
+    <string name="check">Check</string>
 </resources>

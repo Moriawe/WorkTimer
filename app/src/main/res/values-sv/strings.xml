@@ -64,4 +64,15 @@
     <string name="error_in_future">Tiden kan inte vara i framtiden</string>
     <string name="error_overlaps">Krockar med ett annat pass den dagen</string>
     <string name="error_crosses_midnight">Ett pass måste börja och sluta samma dag</string>
+
+    <!-- Report -->
+    <string name="week">Vecka</string>
+    <string name="month">Månad</string>
+    <string name="week_title">Vecka %1$d</string>
+    <string name="previous_period">Föregående</string>
+    <string name="next_period">Nästa</string>
+    <string name="period_total">Totalt</string>
+    <string name="no_time_logged">Ingen tid loggad</string>
+    <string name="review_banner">Timern var igång över natten %1$d dag(ar). Kontrollera de markerade dagarna.</string>
+    <string name="check">Kontrollera</string>
 </resources>

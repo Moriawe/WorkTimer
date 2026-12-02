@@ -3,6 +3,9 @@ package com.moriawe.worktimer.ui.today
 import com.moriawe.worktimer.domain.model.Assignment
 import com.moriawe.worktimer.domain.model.WorkBlock
 import com.moriawe.worktimer.domain.report.summarizeDay
+import com.moriawe.worktimer.ui.AssignmentTime
+import com.moriawe.worktimer.ui.BlockRow
+import com.moriawe.worktimer.ui.toAssignmentTimes
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -29,10 +32,6 @@ data class TodayUiState(
 ) {
     val isRunning: Boolean get() = running != null
 }
-
-data class AssignmentTime(val assignmentId: Long, val name: String, val duration: Duration)
-
-data class BlockRow(val block: WorkBlock, val assignmentName: String, val duration: Duration)
 
 /**
  * Pure function from data to screen state, so the screen logic is testable
@@ -63,9 +62,7 @@ fun buildTodayState(
         elapsed = running?.duration(now) ?: Duration.ZERO,
         current = current,
         total = summary.total,
-        split = summary.byAssignment
-            .map { (id, duration) -> AssignmentTime(id, nameOf(id), duration) }
-            .sortedByDescending { it.duration },
+        split = summary.byAssignment.toAssignmentTimes(byId.mapValues { it.value.name }),
         blocks = summary.blocks.map { BlockRow(it, nameOf(it.assignmentId), it.duration(now)) },
         pickable = assignments.filterNot { it.isArchived },
         showPicker = showPicker,

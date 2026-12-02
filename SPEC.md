@@ -88,7 +88,7 @@ data class WorkBlock(
 - Weeks start **Monday** (ISO weeks). The week view shows all 7 days, even when the week spans two months.
 - The month view counts only that calendar month's days.
 - Per day: date, total, and per-assignment split.
-- Period footer: **total per assignment** and the grand total.
+- Period totals card at the top: **total per assignment** and the grand total (the numbers to copy into the time report).
 - Days with auto-stopped blocks are flagged.
 - No export; reading off the screen is enough.
 
